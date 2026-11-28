@@ -1123,6 +1123,1204 @@
 
       if (result.status === "success") {
         showManageStatus('success', '✅ ' + (result.message || 'تم حذف الصنف بنجاح.'));
+       <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم - معرض أبو سمرة كاربت</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #162336;
+      --primary-light: #223552;
+      --accent: #c59b40;
+      --accent-hover: #ad852e;
+      --bg: #f5f3ed;
+      --card: #fffefa;
+      --soft-bg: #faf8f3;
+      --border: #e4dfd3;
+      --text: #1f2937;
+      --muted: #5c6778;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --loading-bg: #fef3c7;
+      --loading-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      margin: 0;
+      padding: 20px;
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .login-box {
+      max-width: 410px;
+      margin: 65px auto;
+      background: var(--card);
+      padding: 32px 28px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(22, 35, 54, 0.08);
+      text-align: center;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+    }
+
+    .login-box h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .login-back-wrap {
+      margin-top: 14px;
+    }
+
+    .login-back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      text-decoration: none;
+      background: #f2eee5;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .login-back-link:hover {
+      background: #e9e3d5;
+      border-color: var(--accent);
+    }
+
+    .admin-panel {
+      display: none;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 6px 18px rgba(22, 35, 54, 0.12);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .back-btn {
+      background: rgba(197, 155, 64, 0.15);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid rgba(197, 155, 64, 0.45);
+      transition: 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .top-quick-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .top-quick-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-card {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(22, 35, 54, 0.05);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+    }
+
+    .quick-card h4 {
+      margin: 0 0 10px 0;
+      font-size: 0.98rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .quick-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-inline input {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .btn-quick {
+      background: var(--primary);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+
+    .btn-quick:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-quick:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .quick-msg {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 26px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(22, 35, 54, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+
+    .card-header-flex h3 {
+      margin: 0;
+      border: none;
+      padding: 0;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: var(--primary);
+      font-weight: 800;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+      color: var(--primary);
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      background: var(--soft-bg);
+      color: var(--text);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(197, 155, 64, 0.14);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .variants-box {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .variant-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .variant-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-add-size {
+      background: var(--primary);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s ease;
+    }
+
+    .btn-add-size:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-remove {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-remove:hover {
+      background: #fecaca;
+    }
+
+    .upload-area {
+      border: 2px dashed var(--accent);
+      padding: 20px;
+      text-align: center;
+      border-radius: 12px;
+      background: var(--soft-bg);
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .upload-area:hover {
+      background: #f3ede0;
+    }
+
+    .preview-img {
+      max-width: 190px;
+      max-height: 190px;
+      margin: 12px auto 0 auto;
+      border-radius: 10px;
+      display: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 4px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent) 0%, #dfb558 100%);
+      color: var(--primary);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 100%);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .btn-cancel-edit {
+      background: #f2eee5;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      display: none;
+    }
+
+    .btn-cancel-edit:hover {
+      background: #e9e3d5;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      text-align: center;
+      font-weight: 700;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    .success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    .error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+    }
+
+    .loading {
+      background: var(--loading-bg);
+      color: var(--loading-text);
+      border: 1px solid #fde68a;
+    }
+
+    .admin-search-input {
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .products-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .manage-item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .manage-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .manage-title {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .manage-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .manage-id-tag {
+      display: inline-block;
+      background: var(--primary);
+      color: var(--accent);
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      direction: ltr;
+      margin-left: 6px;
+    }
+
+    .manage-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-edit-item {
+      background: var(--primary);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-edit-item:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-delete-item {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-delete-item:hover {
+      background: #fecaca;
+    }
+
+    .order-card {
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .order-id-badge {
+      background: var(--primary);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .order-items-pre {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    .order-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .order-controls select {
+      width: auto;
+      min-width: 170px;
+      padding: 8px 12px;
+      background: #ffffff;
+    }
+
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 25, 38, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .confirm-modal-backdrop.open {
+      display: flex;
+    }
+
+    .confirm-modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 24px 22px;
+      box-shadow: 0 14px 34px rgba(16, 25, 38, 0.24);
+      text-align: center;
+    }
+
+    .confirm-modal-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 12px auto;
+      border-radius: 50%;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .confirm-modal-title {
+      margin: 0 0 8px 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .confirm-modal-desc {
+      margin: 0 0 18px 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .confirm-product-highlight {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--soft-bg);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .confirm-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-modal-cancel {
+      background: #f2eee5;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-modal-cancel:hover {
+      background: #e9e3d5;
+      border-color: var(--accent);
+    }
+
+    .btn-modal-confirm-delete {
+      background: #b91c1c;
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-modal-confirm-delete:hover {
+      background: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="login-box" id="loginScreen">
+    <h2>🔒 دخول الإدارة</h2>
+    <p style="color:var(--muted); font-size:0.92rem; margin-top:4px; font-weight:600;">معرض أبو سمرة كاربت</p>
+    <div class="form-group">
+      <input type="password" id="adminPass" placeholder="أدخل كلمة المرور..." onkeypress="if(event.key==='Enter') checkLogin()" />
+    </div>
+    <button class="btn" onclick="checkLogin()">دخول</button>
+    <div class="login-back-wrap">
+      <a href="index.html" class="login-back-link">← العودة إلى المتجر</a>
+    </div>
+    <div id="loginError" class="status-msg error">كلمة المرور غير صحيحة!</div>
+  </div>
+
+  <div class="admin-panel" id="adminPanel">
+    <div class="header">
+      <h1>⚙️ إدارة معرض أبو سمرة كاربت</h1>
+      <a href="index.html" class="back-btn">العودة للمتجر ↗</a>
+    </div>
+
+    <!-- شريط علوي لإضافة قسم جديد ومقاس جديد في Settings -->
+    <div class="top-quick-bar">
+      <div class="quick-card">
+        <h4>🗂️ إضافة قسم جديد (عمود F)</h4>
+        <div class="quick-inline">
+          <input type="text" id="newCategoryInput" placeholder="مثال: شاج، نساجون..." onkeypress="if(event.key==='Enter'){event.preventDefault(); addNewCategory();}" />
+          <button type="button" class="btn-quick" id="addCatBtn" onclick="addNewCategory()">إضافة قسم</button>
+        </div>
+        <div id="catStatusMsg" class="quick-msg"></div>
+      </div>
+
+      <div class="quick-card">
+        <h4>📐 إضافة مقاس جديد (عمود G)</h4>
+        <div class="quick-inline">
+          <input type="text" id="newSizeInput" placeholder="مثال: 240x330 أو 300x400" onkeypress="if(event.key==='Enter'){event.preventDefault(); addNewSize();}" />
+          <button type="button" class="btn-quick" id="addSizeBtn" onclick="addNewSize()">إضافة مقاس</button>
+        </div>
+        <div id="sizeStatusMsg" class="quick-msg"></div>
+      </div>
+    </div>
+
+    <!-- إدارة الطلبات وحالتها -->
+    <div class="card" id="ordersManageCard">
+      <div class="card-header-flex">
+        <h3>📋 إدارة الطلبات وحالتها</h3>
+        <button type="button" class="btn-add-size" onclick="loadOrders()">↻ تحديث الطلبات</button>
+      </div>
+      <div id="ordersStatusMsg" class="status-msg"></div>
+      <div id="ordersManageList">
+        <div class="hint">جاري تحميل الطلبات...</div>
+      </div>
+    </div>
+
+    <!-- نموذج إضافة أو تعديل منتج -->
+    <div class="card" id="productFormCard">
+      <h3 id="formCardTitle">➕ إضافة منتج جديد</h3>
+      <form id="productForm" onsubmit="saveProduct(event)">
+        <input type="hidden" id="editMode" value="false" />
+        <input type="hidden" id="originalProdId" value="" />
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>كود المنتج (ID) - اختياري</label>
+            <input type="text" id="prodId" placeholder="مثال: BSO1 (تلقائي لو فارغ)" />
+          </div>
+          <div class="form-group">
+            <label>القسم / التصنيف *</label>
+            <select id="prodCategory" required>
+              <option value="" disabled selected>جاري تحميل الأقسام من الشيت...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>اسم السجادة / المنتج *</label>
+          <input type="text" id="prodName" required placeholder="مثال: سجادة مودرن هندسي رمادي وذهبي" />
+        </div>
+
+        <div class="variants-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap;">
+            <label style="margin:0;">المقاسات والأسعار *</label>
+            <button type="button" class="btn-add-size" onclick="addSizeRow()">+ إضافة مقاس آخر</button>
+          </div>
+          <div id="sizeRowsContainer"></div>
+          <span class="hint">اختر المقاس من القائمة، واكتب السعر قبل الخصم، وسعر الخصم (اختياري) ثم اضغط "إضافة مقاس آخر" إذا لزم الأمر.</span>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>الكمية في المخزن (Stock)</label>
+            <input type="number" id="prodStock" value="4" min="0" />
+          </div>
+          <div class="form-group">
+            <label>حالة الظهور في المتجر</label>
+            <select id="prodActive">
+              <option value="TRUE" selected>مفعل (TRUE)</option>
+              <option value="FALSE">مخفي (FALSE)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>صورة المنتج (رفع مباشر) *</label>
+          <div class="upload-area" onclick="document.getElementById('imageFile').click()">
+            <span>📸 اضغط هنا لاختيار صورة السجادة من جهازك (أو اترك الحالية عند التعديل)</span>
+            <input type="file" id="imageFile" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+          </div>
+          <img id="imgPreview" class="preview-img" alt="معاينة الصورة" />
+          <input type="hidden" id="prodImageUrl" required />
+          <div id="uploadStatus" class="status-msg"></div>
+        </div>
+
+        <div class="form-group">
+          <label>وصف إضافي (اختياري)</label>
+          <textarea id="prodDesc" rows="2" placeholder="مثال: خامة بولي بروبلين ناعمة، ارتفاع الوبرة 12 مم"></textarea>
+        </div>
+
+        <button type="submit" class="btn" id="saveBtn">حفظ ونشر المنتج في المتجر</button>
+        <button type="button" class="btn-cancel-edit" id="cancelEditBtn" onclick="resetFormToAddMode()">إلغاء التعديل والعودة لإضافة منتج جديد</button>
+        <div id="formStatus" class="status-msg"></div>
+      </form>
+    </div>
+
+    <!-- إدارة المنتجات الحالية (تعديل / حذف) -->
+    <div class="card">
+      <div class="card-header-flex">
+        <h3>📦 المنتجات الحالية (تعديل أو حذف)</h3>
+        <button type="button" class="btn-add-size" onclick="loadSheetData()">↻ تحديث القائمة</button>
+      </div>
+
+      <input
+        type="text"
+        id="manageSearchInput"
+        class="admin-search-input"
+        placeholder="ابحث باسم المنتج أو كود ID للتعديل أو الحذف..."
+        oninput="renderManageProducts()"
+      />
+
+      <div id="manageStatusMsg" class="status-msg"></div>
+      <div id="productsManageList" class="products-manage-list">
+        <div class="hint">جاري تحميل المنتجات...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد الحذف المخصصة -->
+<div class="confirm-modal-backdrop" id="deleteConfirmModal" onclick="closeDeleteModalOnBackdrop(event)">
+  <div class="confirm-modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="confirm-modal-icon">🗑️</div>
+    <h4 class="confirm-modal-title" id="confirmModalTitle">تأكيد حذف الصنف</h4>
+    <p class="confirm-modal-desc">
+      هل أنت متأكد من حذف هذا الصنف نهائياً من قاعدة البيانات؟ لا يمكن التراجع عن هذا الإجراء.
+      <br>
+      <span class="confirm-product-highlight" id="deleteTargetLabel">-</span>
+    </p>
+    <div class="confirm-modal-actions">
+      <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">إلغاء</button>
+      <button type="button" class="btn-modal-confirm-delete" id="confirmDeleteActionBtn" onclick="executeConfirmedDelete()">نعم، احذف الصنف</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PASSWORD = "1981";
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzo9cyGF9knLJ71hpKRcGY9XRmBijDbxY7ZuiQZGhNLaNnBaUvj-_cH-gCKdhXClbxzCA/exec";
+  const CLOUDINARY_CLOUD_NAME = "fkdgtpw9";
+  const CLOUDINARY_UPLOAD_PRESET = "store_images";
+
+  let verifiedPassword = "";
+  let availableSizes = ["160x220", "200x280"];
+  let sheetProducts = [];
+  let sheetOrders = [];
+  let pendingDeleteProduct = null;
+
+  function showQuickMsg(elId, type, text) {
+    const el = document.getElementById(elId);
+    el.className = `quick-msg ${type}`;
+    el.textContent = text;
+    el.style.display = 'block';
+  }
+
+  function showManageStatus(type, text) {
+    const el = document.getElementById('manageStatusMsg');
+    el.className = `status-msg ${type}`;
+    el.textContent = text;
+    el.style.display = 'block';
+  }
+
+  function showOrdersStatus(type, text) {
+    const el = document.getElementById('ordersStatusMsg');
+    if (!el) return;
+    el.className = `status-msg ${type}`;
+    el.textContent = text;
+    el.style.display = 'block';
+  }
+
+  function appendCategoryOption(catName, selectIt = true) {
+    const categorySelect = document.getElementById('prodCategory');
+    const clean = String(catName || "").trim();
+    if (!clean) return;
+
+    [...categorySelect.options].forEach(opt => {
+      if (opt.value === "" && opt.textContent.includes("لا توجد")) {
+        opt.remove();
+      }
+    });
+
+    const exists = [...categorySelect.options].some(opt => opt.value === clean);
+    if (!exists) {
+      const opt = document.createElement('option');
+      opt.value = clean;
+      opt.textContent = clean;
+      categorySelect.appendChild(opt);
+    }
+    if (selectIt) {
+      categorySelect.value = clean;
+    }
+  }
+
+  async function addNewCategory() {
+    const input = document.getElementById('newCategoryInput');
+    const btn = document.getElementById('addCatBtn');
+    const catName = input.value.trim();
+
+    if (!catName) {
+      showQuickMsg('catStatusMsg', 'error', '❌ اكتب اسم القسم أولاً.');
+      input.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    showQuickMsg('catStatusMsg', 'loading', '⏳ جاري إضافة القسم للشيت...');
+
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "add_category",
+          password: verifiedPassword || ADMIN_PASSWORD,
+          category: catName
+        })
+      });
+      const data = await res.json();
+
+      if (data.status === "success") {
+        const addedCat = data.category || catName;
+        appendCategoryOption(addedCat, true);
+        input.value = '';
+        showQuickMsg('catStatusMsg', 'success', '✅ ' + (data.message || 'تم إضافة القسم بنجاح!'));
+      } else {
+        showQuickMsg('catStatusMsg', 'error', '❌ ' + (data.message || 'تعذر إضافة القسم.'));
+      }
+    } catch (err) {
+      showQuickMsg('catStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function addNewSize() {
+    const input = document.getElementById('newSizeInput');
+    const btn = document.getElementById('addSizeBtn');
+    const sizeVal = input.value.trim();
+
+    if (!sizeVal) {
+      showQuickMsg('sizeStatusMsg', 'error', '❌ اكتب المقاس أولاً.');
+      input.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    showQuickMsg('sizeStatusMsg', 'loading', '⏳ جاري إضافة المقاس للشيت...');
+
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "add_size",
+          password: verifiedPassword || ADMIN_PASSWORD,
+          size: sizeVal
+        })
+      });
+      const data = await res.json();
+
+      if (data.status === "success") {
+        const addedSize = data.size || sizeVal;
+        if (!availableSizes.includes(addedSize)) {
+          availableSizes.push(addedSize);
+        }
+        refreshSizeDropdowns(addedSize);
+        input.value = '';
+        showQuickMsg('sizeStatusMsg', 'success', '✅ ' + (data.message || 'تم إضافة المقاس بنجاح!'));
+      } else {
+        showQuickMsg('sizeStatusMsg', 'error', '❌ ' + (data.message || 'تعذر إضافة المقاس.'));
+      }
+    } catch (err) {
+      showQuickMsg('sizeStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function buildSizeOptions(selectedValue = "") {
+    let html = '<option value="" disabled ' + (!selectedValue ? 'selected' : '') + '>اختر المقاس...</option>';
+    availableSizes.forEach(sz => {
+      const sel = sz === selectedValue ? 'selected' : '';
+      html += `<option value="${sz}" ${sel}>${sz}</option>`;
+    });
+    if (selectedValue && !availableSizes.includes(selectedValue)) {
+      html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+    }
+    return html;
+  }
+
+  function addSizeRow(sizeVal = "", priceVal = "", discountVal = "") {
+    const container = document.getElementById('sizeRowsContainer');
+    const row = document.createElement('div');
+    row.className = 'variant-row';
+    row.innerHTML = `
+      <div>
+        <label style="font-size:0.85rem;">المقاس</label>
+        <select class="row-size" required>
+          ${buildSizeOptions(sizeVal)}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">السعر (ج.م)</label>
+        <input type="number" class="row-price" required min="1" placeholder="مثال: 780" value="${priceVal}" />
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">سعر الخصم (اختياري)</label>
+        <input type="number" class="row-discount" min="0" placeholder="مثال: 690" value="${discountVal}" />
+      </div>
+      <div>
+        <button type="button" class="btn-remove" onclick="removeSizeRow(this)" title="حذف المقاس">✕</button>
+      </div>
+    `;
+    container.appendChild(row);
+    updateRemoveButtons();
+  }
+
+  function removeSizeRow(btn) {
+    const rows = document.querySelectorAll('#sizeRowsContainer .variant-row');
+    if (rows.length <= 1) return;
+    btn.closest('.variant-row').remove();
+    updateRemoveButtons();
+  }
+
+  function updateRemoveButtons() {
+    const rows = document.querySelectorAll('#sizeRowsContainer .variant-row');
+    rows.forEach((r) => {
+      const remBtn = r.querySelector('.btn-remove');
+      if (remBtn) remBtn.style.display = rows.length > 1 ? 'inline-block' : 'none';
+    });
+  }
+
+  function refreshSizeDropdowns(selectNewSize = "") {
+    const selects = [...document.querySelectorAll('#sizeRowsContainer .row-size')];
+    selects.forEach((sel, idx) => {
+      const current = sel.value || (idx === selects.length - 1 ? selectNewSize : "");
+      sel.innerHTML = buildSizeOptions(current);
+    });
+  }
+
+  function splitCsvField(val) {
+    if (Array.isArray(val)) return val.map(v => String(v).trim()).filter(Boolean);
+    if (!val) return [];
+    return String(val).split(',').map(v => v.trim());
+  }
+
+  function startEditProduct(prodId) {
+    const prod = sheetProducts.find(p => String(p.id) === String(prodId));
+    if (!prod) return;
+
+    document.getElementById('editMode').value = "true";
+    document.getElementById('originalProdId').value = prod.id || "";
+    document.getElementById('formCardTitle').textContent = `✏️ تعديل الصنف: ${prod.name || prod.id}`;
+    document.getElementById('saveBtn').textContent = "حفظ التعديلات على المنتج";
+    document.getElementById('cancelEditBtn').style.display = "block";
+
+    document.getElementById('prodId').value = prod.id || "";
+    if (prod.category) appendCategoryOption(prod.category, true);
+    document.getElementById('prodName').value = prod.name || "";
+    document.getElementById('prodStock').value = prod.stock ?? 0;
+
+    const activeStr = String(prod.active ?? "TRUE").toUpperCase() === "FALSE" ? "FALSE" : "TRUE";
+    document.getElementById('prodActive').value = activeStr;
+
+    const imgVal = prod.image_url || prod.image || "";
+    document.getElementById('prodImageUrl').value = imgVal;
+    const preview = document.getElementById('imgPreview');
+    if (imgVal) {
+      preview.src = imgVal;
+      preview.style.display = "block";
+    } else {
+      preview.style.display = "none";
+    }
+
+    document.getElementById('prodDesc').value = prod.description || "";
+
+    const sizes = splitCsvField(prod.raw_sizes || prod.sizes);
+    const prices = splitCsvField(prod.raw_prices || prod.prices);
+    const discounts = splitCsvField(prod.raw_discount_prices || prod.discount_prices);
+
+    const container = document.getElementById('sizeRowsContainer');
+    container.innerHTML = "";
+
+    const rowCount = Math.max(sizes.length, prices.length, 1);
+    for (let i = 0; i < rowCount; i++) {
+      addSizeRow(sizes[i] || "", prices[i] || "", discounts[i] || "");
+    }
+
+    document.getElementById('productFormCard').scrollIntoView({ behavior: "smooth" });
+  }
+
+  function resetFormToAddMode() {
+    document.getElementById('editMode').value = "false";
+    document.getElementById('originalProdId').value = "";
+    document.getElementById('formCardTitle').textContent = "➕ إضافة منتج جديد";
+    document.getElementById('saveBtn').textContent = "حفظ ونشر المنتج في المتجر";
+    document.getElementById('cancelEditBtn').style.display = "none";
+
+    document.getElementById('productForm').reset();
+    document.getElementById('sizeRowsContainer').innerHTML = "";
+    addSizeRow();
+    document.getElementById('imgPreview').style.display = "none";
+    document.getElementById('uploadStatus').style.display = "none";
+    document.getElementById('prodImageUrl').value = "";
+  }
+
+  function openDeleteModal(prodId, prodName) {
+    pendingDeleteProduct = { id: prodId, name: prodName };
+    document.getElementById('deleteTargetLabel').textContent = `${prodName || 'بدون اسم'} (${prodId})`;
+    document.getElementById('deleteConfirmModal').classList.add('open');
+  }
+
+  function closeDeleteModal() {
+    pendingDeleteProduct = null;
+    document.getElementById('deleteConfirmModal').classList.remove('open');
+  }
+
+  function closeDeleteModalOnBackdrop(event) {
+    if (event.target === event.currentTarget) {
+      closeDeleteModal();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('deleteConfirmModal').classList.contains('open')) {
+      closeDeleteModal();
+    }
+  });
+
+  async function executeConfirmedDelete() {
+    if (!pendingDeleteProduct) return;
+    const { id: prodId } = pendingDeleteProduct;
+    const confirmBtn = document.getElementById('confirmDeleteActionBtn');
+
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "جاري الحذف...";
+    closeDeleteModal();
+    showManageStatus('loading', `⏳ جاري حذف الصنف (${prodId})...`);
+
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "delete_product",
+          password: verifiedPassword || ADMIN_PASSWORD,
+          id: prodId
+        })
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        showManageStatus('success', '✅ ' + (result.message || 'تم حذف الصنف بنجاح.'));
         if (document.getElementById('editMode').value === "true" && document.getElementById('originalProdId').value === String(prodId)) {
           resetFormToAddMode();
         }
@@ -1226,15 +2424,8 @@
           categorySelect.innerHTML = '<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>';
         }
 
-        let sizesFromSheet = [];
         if (Array.isArray(data.sizes) && data.sizes.length > 0) {
-          sizesFromSheet = data.sizes;
-        } else if (data.settings && typeof data.settings === "object") {
-          sizesFromSheet = Object.values(data.settings).filter(Boolean);
-        }
-
-        if (sizesFromSheet.length > 0) {
-          availableSizes = [...new Set(sizesFromSheet.map(s => String(s).trim()).filter(Boolean))];
+          availableSizes = [...new Set(data.sizes.map(s => String(s).trim()).filter(Boolean))];
           refreshSizeDropdowns();
         }
       } else {
@@ -1244,6 +2435,96 @@
       console.error("خطأ في جلب البيانات:", err);
       categorySelect.innerHTML = '<option value="" disabled selected>خطأ في تحميل الأقسام</option>';
       document.getElementById('productsManageList').innerHTML = '<div class="hint">تعذر تحميل قائمة المنتجات.</div>';
+    }
+  }
+
+  async function loadOrders() {
+    const container = document.getElementById('ordersManageList');
+    if (!container) return;
+    container.innerHTML = '<div class="hint">جاري تحميل الطلبات...</div>';
+    try {
+      const url = `${GOOGLE_SCRIPT_URL}?page=orders&password=${encodeURIComponent(verifiedPassword || ADMIN_PASSWORD)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === "success") {
+        sheetOrders = data.orders || [];
+        renderOrders();
+      } else {
+        container.innerHTML = `<div class="hint">${data.message || 'تعذر تحميل الطلبات.'}</div>`;
+      }
+    } catch (err) {
+      console.error(err);
+      container.innerHTML = '<div class="hint">تعذر الاتصال لجلب الطلبات.</div>';
+    }
+  }
+
+  function renderOrders() {
+    const container = document.getElementById('ordersManageList');
+    if (!container) return;
+    if (!sheetOrders.length) {
+      container.innerHTML = '<div class="hint">لا توجد طلبات مسجلة حتى الآن.</div>';
+      return;
+    }
+
+    const statuses = ["جديد", "قيد التجهيز", "تم الشحن", "مكتمل", "ملغي"];
+
+    container.innerHTML = sheetOrders.map(ord => {
+      const optionsHtml = statuses.map(st =>
+        `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`
+      ).join("");
+
+      return `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <span class="order-id-badge">${ord.order_id}</span>
+              <strong style="margin-right:8px;">${ord.customer_name}</strong>
+              <span class="manage-meta" style="display:inline; margin-right:8px;">(${ord.phone})</span>
+            </div>
+            <div style="font-weight:800; color:var(--primary);">${ord.total} ج.م — ${ord.payment_method}</div>
+          </div>
+          <div class="manage-meta">📍 العنوان: ${ord.address || '-'} | 🕒 ${ord.date || ''}</div>
+          <div class="order-items-pre">${ord.items || '-'}</div>
+          <div class="order-controls">
+            <label style="margin:0; font-size:0.86rem;">حالة الطلب:</label>
+            <select id="order-status-${ord.order_id}">
+              ${optionsHtml}
+            </select>
+            <button type="button" class="btn-edit-item" onclick="updateOrderStatus('${ord.order_id}')">حفظ الحالة</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function updateOrderStatus(orderId) {
+    const sel = document.getElementById(`order-status-${orderId}`);
+    if (!sel) return;
+    const newStatus = sel.value;
+
+    showOrdersStatus('loading', `⏳ جاري تحديث حالة الطلب (${orderId})...`);
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "update_order_status",
+          password: verifiedPassword || ADMIN_PASSWORD,
+          order_id: orderId,
+          status: newStatus
+        })
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        showOrdersStatus('success', '✅ ' + (data.message || 'تم تحديث حالة الطلب.'));
+        await loadOrders();
+        if (data.stock_restored) {
+          await loadSheetData();
+        }
+      } else {
+        showOrdersStatus('error', '❌ ' + (data.message || 'تعذر تحديث الحالة.'));
+      }
+    } catch (err) {
+      showOrdersStatus('error', '❌ خطأ في الاتصال بالسيرفر.');
     }
   }
 
@@ -1259,6 +2540,7 @@
         addSizeRow();
       }
       loadSheetData();
+      loadOrders();
     } else {
       errEl.style.display = 'block';
     }
