@@ -98,10 +98,13 @@
         </div>
         <div class="form-field">
           <label>طريقة الدفع *</label>
-          <select id="paymentMethod">
+          <select id="paymentMethod" onchange="handlePaymentChange()">
             <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+            <option value="تحويل إنستاباي">تحويل إنستاباي</option>
+            <option value="فودافون كاش">فودافون كاش</option>
           </select>
         </div>
+        <div id="paymentNoteBox" style="display:none; background:#fef9c3; border:1px solid #facc15; color:#713f12; padding:10px 12px; border-radius:8px; font-size:0.85rem; margin-bottom:12px; line-height:1.5;"></div>
         <button type="submit" class="submit-order" id="submitOrderBtn">تأكيد الطلب</button>
       </form>
     </div>

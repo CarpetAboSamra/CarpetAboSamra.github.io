@@ -1,10 +1,37 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbzo9cyGF9knLJ71hpKRcGY9XRmBijDbxY7ZuiQZGhNLaNnBaUvj-_cH-gCKdhXClbxzCA/exec";
-const DEFAULT_WHATSAPP = "201229295567";
+const DEFAULT_WHATSAPP = "201007224443";
+const DEFAULT_VODAFONE_CASH = "01007224443";
+const DEFAULT_INSTAPAY = "01229295567";
 
 let storeSettings = {};
 let allProducts = [];
 let selectedCategory = "ALL";
 let cart = JSON.parse(localStorage.getItem("abusamra_cart_v2") || "[]");
+
+function getWaPhoneNumber() {
+  const rawPhone = storeSettings.whatsapp_number ? String(storeSettings.whatsapp_number).replace(/\D/g, "") : "";
+  return rawPhone ? (rawPhone.startsWith("2") ? rawPhone : `2${rawPhone}`) : DEFAULT_WHATSAPP;
+}
+
+function getVodafoneCashNumber() {
+  const fromSheet = storeSettings.vodafone_cash_number ? String(storeSettings.vodafone_cash_number).trim() : "";
+  if (fromSheet) return fromSheet;
+  const wa = getWaPhoneNumber();
+  return wa.startsWith("20") ? `0${wa.slice(2)}` : (wa || DEFAULT_VODAFONE_CASH);
+}
+
+function getInstapayNumber() {
+  const fromSheet = storeSettings.instapay_number ? String(storeSettings.instapay_number).trim() : "";
+  return fromSheet || DEFAULT_INSTAPAY;
+}
+
+function copyWalletNumber(num) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(num).then(() => showToast("تم نسخ الرقم!"));
+  } else {
+    showToast(`الرقم: ${num}`);
+  }
+}
 
 function getPriceDetails(product, sizeIdx) {
   const regularPrice = (product.prices && product.prices[sizeIdx] !== undefined)
@@ -40,6 +67,7 @@ async function initStore() {
       populateFilters(allProducts);
       applyFilters();
       updateCartUI();
+      handlePaymentChange();
     } else {
       document.getElementById("productsGrid").innerHTML = `<div class="empty-msg">خطأ: ${data.message || "تعذر تحميل البيانات"}</div>`;
     }
@@ -84,6 +112,35 @@ function applySettings(settings) {
   if (settings.cover_desc) {
     const cDesc = document.getElementById("coverDesc");
     if (cDesc) cDesc.textContent = settings.cover_desc;
+  }
+}
+
+function handlePaymentChange() {
+  const methodEl = document.getElementById("paymentMethod");
+  const noteBox = document.getElementById("paymentNoteBox");
+  if (!methodEl || !noteBox) return;
+
+  const method = methodEl.value;
+
+  if (method === "فودافون كاش") {
+    const vfNum = getVodafoneCashNumber();
+    noteBox.style.display = "block";
+    noteBox.innerHTML = `
+      <div>حوّل على رقم فودافون كاش: <strong dir="ltr">${vfNum}</strong></div>
+      <button type="button" onclick="copyWalletNumber('${vfNum}')" style="margin-top:6px; padding:4px 10px; border:none; border-radius:6px; background:#ca8a04; color:#fff; font-weight:700; cursor:pointer; font-size:0.8rem;">نسخ الرقم</button>
+      <div style="margin-top:6px;">وبعد إرسال الطلب ابعت صورة الإيصال على الواتساب لتأكيد الطلب.</div>
+    `;
+  } else if (method === "تحويل إنستاباي") {
+    const ipaVal = getInstapayNumber();
+    noteBox.style.display = "block";
+    noteBox.innerHTML = `
+      <div>حوّل عبر إنستاباي على: <strong dir="ltr">${ipaVal}</strong></div>
+      <button type="button" onclick="copyWalletNumber('${ipaVal}')" style="margin-top:6px; padding:4px 10px; border:none; border-radius:6px; background:#ca8a04; color:#fff; font-weight:700; cursor:pointer; font-size:0.8rem;">نسخ الرقم</button>
+      <div style="margin-top:6px;">وبعد إرسال الطلب ابعت صورة الإيصال على الواتساب لتأكيد الطلب.</div>
+    `;
+  } else {
+    noteBox.style.display = "none";
+    noteBox.innerHTML = "";
   }
 }
 
@@ -312,19 +369,25 @@ async function submitOrder(e) {
     if (result.status === "success") {
       let waText = `🛒 *طلب جديد - معرض أبو سمرة كاربت*\n`;
       if (result.order_id) waText += `🔖 *رقم الطلب:* ${result.order_id}\n`;
-      waText += `👤 *الاسم:* ${name}\n📱 *الموبايل:* ${phone}\n📍 *العنوان:* ${address}\n💳 *الدفع:* ${paymentMethod}\n\n📦 *المنتجات:*\n`;
+      waText += `👤 *الاسم:* ${name}\n📱 *الموبايل:* ${phone}\n📍 *العنوان:* ${address}\n💳 *طريقة الدفع:* ${paymentMethod}\n\n📦 *المنتجات:*\n`;
       cart.forEach((item, idx) => {
         waText += `${idx + 1}. ${item.name} (${item.size}) × ${item.qty} = ${item.price * item.qty} ج.م\n`;
       });
       waText += `\n💰 *الإجمالي:* ${total} ج.م`;
 
-      const rawPhone = storeSettings.store_phone ? storeSettings.store_phone.replace(/\D/g, "") : "";
-      const waPhone = rawPhone ? (rawPhone.startsWith("2") ? rawPhone : `2${rawPhone}`) : DEFAULT_WHATSAPP;
+      if (paymentMethod === "فودافون كاش") {
+        waText += `\n\n📌 *ملاحظة:* التحويل على فودافون كاش رقم (${getVodafoneCashNumber()})، يرجى إرسال صورة الإيصال لتأكيد الطلب.`;
+      } else if (paymentMethod === "تحويل إنستاباي") {
+        waText += `\n\n📌 *ملاحظة:* التحويل عبر إنستاباي على (${getInstapayNumber()})، يرجى إرسال صورة الإيصال لتأكيد الطلب.`;
+      }
+
+      const waPhone = getWaPhoneNumber();
       window.open(`https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(waText)}`, "_blank");
 
       cart = [];
       saveAndSyncCart();
       document.getElementById("checkoutForm").reset();
+      handlePaymentChange();
       toggleCart(false);
       showToast("تم إرسال الطلب بنجاح!");
     } else {
