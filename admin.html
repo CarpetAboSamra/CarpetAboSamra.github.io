@@ -39,6 +39,9 @@
       <button type="button" class="tab-btn" id="tabBtnSettings" onclick="switchAdminTab('settings')">
         🗂️📐 إضافة قسم ومقاس
       </button>
+      <button type="button" class="tab-btn" id="tabBtnStoreSettings" onclick="switchAdminTab('store_settings')">
+        ⚙️ إعدادات المتجر (Settings)
+      </button>
     </div>
 
     <div class="tab-pane active" id="tabPaneProduct">
@@ -148,23 +151,91 @@
     <div class="tab-pane" id="tabPaneSettings">
       <div class="top-quick-bar">
         <div class="quick-card">
-          <h4>🗂️ إضافة قسم جديد (عمود F)</h4>
+          <h4>🗂️ إضافة وتعديل وحذف الأقسام (عمود F)</h4>
           <div class="quick-inline">
             <input type="text" id="newCategoryInput" placeholder="مثال: شاج، نساجون..." onkeypress="if(event.key==='Enter'){event.preventDefault(); addNewCategory();}" />
             <button type="button" class="btn-quick" id="addCatBtn" onclick="addNewCategory()">إضافة قسم</button>
           </div>
           <div id="catStatusMsg" class="quick-msg"></div>
+          <div id="categoriesManageList" class="manage-list-box">
+            <div class="hint">جاري تحميل الأقسام...</div>
+          </div>
         </div>
 
         <div class="quick-card">
-          <h4>📐 إضافة مقاس جديد (عمود G)</h4>
+          <h4>📐 إضافة وتعديل وحذف المقاسات (عمود G)</h4>
           <div class="quick-inline">
             <input type="text" id="newSizeInput" placeholder="مثال: 240x330 أو 300x400" onkeypress="if(event.key==='Enter'){event.preventDefault(); addNewSize();}" />
             <button type="button" class="btn-quick" id="addSizeBtn" onclick="addNewSize()">إضافة مقاس</button>
           </div>
           <div id="sizeStatusMsg" class="quick-msg"></div>
+          <div id="sizesManageList" class="manage-list-box">
+            <div class="hint">جاري تحميل المقاسات...</div>
+          </div>
         </div>
       </div>
+    </div>
+
+    <div class="tab-pane" id="tabPaneStoreSettings">
+      <div class="card">
+        <div class="card-header-flex">
+          <h3>⚙️ التحكم في صفحة Settings (عمود A و B)</h3>
+          <button type="button" class="btn-add-size" onclick="loadSheetData()">↻ تحديث الإعدادات</button>
+        </div>
+
+        <div class="row-2" style="margin-bottom: 14px;">
+          <div class="quick-card">
+            <h4>🖼️ رفع صورة الغلاف تلقائياً (cover_image)</h4>
+            <div class="upload-area" onclick="document.getElementById('autoCoverFile').click()">
+              <span>📸 اختر صورة الغلاف ليتم رفعها وحفظها تلقائياً</span>
+              <input type="file" id="autoCoverFile" accept="image/*" style="display:none" onchange="autoUploadStoreImage(event, 'cover_image')" />
+            </div>
+          </div>
+
+          <div class="quick-card">
+            <h4>🏷️ رفع صورة اللوجو تلقائياً (logo_image)</h4>
+            <div class="upload-area" onclick="document.getElementById('autoLogoFile').click()">
+              <span>📸 اختر صورة اللوجو ليتم رفعها وحفظها تلقائياً</span>
+              <input type="file" id="autoLogoFile" accept="image/*" style="display:none" onchange="autoUploadStoreImage(event, 'logo_image')" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>اسم الإعداد (عمود A)</label>
+            <input type="text" id="newSettingKeyInput" placeholder="مثال: store_phone أو cover_desc" />
+          </div>
+          <div class="form-group">
+            <label>القيمة (عمود B)</label>
+            <input type="text" id="newSettingValInput" placeholder="أدخل القيمة هنا..." />
+          </div>
+        </div>
+
+        <button type="button" class="btn-quick" id="addSettingBtn" onclick="addNewSetting()">+ إضافة أو حفظ إعداد</button>
+        <div id="storeSettingsStatusMsg" class="status-msg"></div>
+
+        <div id="storeSettingsList" class="settings-rows-list">
+          <div class="hint">جاري تحميل الإعدادات...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="edit-modal-backdrop" id="itemEditModal" onclick="closeItemEditModalOnBackdrop(event)">
+  <div class="edit-modal-box" role="dialog" aria-modal="true" aria-labelledby="itemEditModalTitle">
+    <h4 class="edit-modal-title" id="itemEditModalTitle">تعديل العنصر</h4>
+    <p class="edit-modal-sub" id="itemEditModalSub">أدخل القيمة الجديدة ثم اضغط حفظ.</p>
+    <input
+      type="text"
+      id="itemEditModalInput"
+      class="edit-modal-input"
+      onkeypress="if(event.key==='Enter'){event.preventDefault(); confirmItemEditModal();}"
+    />
+    <div class="edit-modal-actions">
+      <button type="button" class="btn-modal-cancel" onclick="closeItemEditModal()">إلغاء</button>
+      <button type="button" class="btn-modal-save" id="confirmItemEditBtn" onclick="confirmItemEditModal()">حفظ التعديل</button>
     </div>
   </div>
 </div>

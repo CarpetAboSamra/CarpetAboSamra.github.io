@@ -4,16 +4,24 @@ const CLOUDINARY_CLOUD_NAME = "fkdgtpw9";
 const CLOUDINARY_UPLOAD_PRESET = "store_images";
 
 let verifiedPassword = "";
+let availableCategories = [];
 let availableSizes = ["160x220", "200x280"];
+let storeSettingsObj = {};
 let sheetProducts = [];
 let sheetOrders = [];
 let pendingDeleteProduct = null;
+let pendingItemEdit = null;
+
+function escapeJsArg(str) {
+  return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
 
 function switchAdminTab(tabName) {
   const map = {
     product: { btn: "tabBtnProduct", pane: "tabPaneProduct" },
     orders: { btn: "tabBtnOrders", pane: "tabPaneOrders" },
-    settings: { btn: "tabBtnSettings", pane: "tabPaneSettings" }
+    settings: { btn: "tabBtnSettings", pane: "tabPaneSettings" },
+    store_settings: { btn: "tabBtnStoreSettings", pane: "tabPaneStoreSettings" }
   };
 
   Object.values(map).forEach(({ btn, pane }) => {
@@ -48,6 +56,99 @@ function showOrdersStatus(type, text) {
   el.style.display = 'block';
 }
 
+function showStoreSettingsStatus(type, text) {
+  const el = document.getElementById('storeSettingsStatusMsg');
+  if (!el) return;
+  el.className = `status-msg ${type}`;
+  el.textContent = text;
+  el.style.display = 'block';
+}
+
+function openItemEditModal({ type, oldValue, title, subtitle, placeholder }) {
+  pendingItemEdit = { type, oldValue };
+  document.getElementById('itemEditModalTitle').textContent = title || 'تعديل العنصر';
+  document.getElementById('itemEditModalSub').textContent = subtitle || `القيمة الحالية: ${oldValue}`;
+  const input = document.getElementById('itemEditModalInput');
+  input.placeholder = placeholder || '';
+  input.value = oldValue || '';
+  document.getElementById('itemEditModal').classList.add('open');
+  setTimeout(() => {
+    input.focus();
+    input.select();
+  }, 40);
+}
+
+function closeItemEditModal() {
+  pendingItemEdit = null;
+  document.getElementById('itemEditModal').classList.remove('open');
+}
+
+function closeItemEditModalOnBackdrop(event) {
+  if (event.target === event.currentTarget) {
+    closeItemEditModal();
+  }
+}
+
+async function confirmItemEditModal() {
+  if (!pendingItemEdit) return;
+  const { type, oldValue } = pendingItemEdit;
+  const input = document.getElementById('itemEditModalInput');
+  const trimmed = (input.value || '').trim();
+
+  if (!trimmed || trimmed === oldValue) {
+    closeItemEditModal();
+    return;
+  }
+
+  closeItemEditModal();
+
+  if (type === 'category') {
+    showQuickMsg('catStatusMsg', 'loading', '⏳ جاري تعديل القسم...');
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "update_category",
+          password: verifiedPassword || ADMIN_PASSWORD,
+          old_category: oldValue,
+          new_category: trimmed
+        })
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        showQuickMsg('catStatusMsg', 'success', '✅ ' + (data.message || 'تم تعديل القسم بنجاح.'));
+        await loadSheetData();
+      } else {
+        showQuickMsg('catStatusMsg', 'error', '❌ ' + (data.message || 'تعذر تعديل القسم.'));
+      }
+    } catch (err) {
+      showQuickMsg('catStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
+    }
+  } else if (type === 'size') {
+    showQuickMsg('sizeStatusMsg', 'loading', '⏳ جاري تعديل المقاس...');
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: "update_size",
+          password: verifiedPassword || ADMIN_PASSWORD,
+          old_size: oldValue,
+          new_size: trimmed
+        })
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        showQuickMsg('sizeStatusMsg', 'success', '✅ ' + (data.message || 'تم تعديل المقاس بنجاح.'));
+        await loadSheetData();
+      } else {
+        showQuickMsg('sizeStatusMsg', 'error', '❌ ' + (data.message || 'تعذر تعديل المقاس.'));
+      }
+    } catch (err) {
+      showQuickMsg('sizeStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
+    }
+  }
+}
+
 function appendCategoryOption(catName, selectIt = true) {
   const categorySelect = document.getElementById('prodCategory');
   const clean = String(catName || "").trim();
@@ -66,8 +167,221 @@ function appendCategoryOption(catName, selectIt = true) {
     opt.textContent = clean;
     categorySelect.appendChild(opt);
   }
+  if (!availableCategories.includes(clean)) {
+    availableCategories.push(clean);
+    renderCategoriesList();
+  }
   if (selectIt) {
     categorySelect.value = clean;
+  }
+}
+
+function renderCategoriesList() {
+  const box = document.getElementById('categoriesManageList');
+  if (!box) return;
+  if (!availableCategories.length) {
+    box.innerHTML = '<div class="hint">لا توجد أقسام مسجلة.</div>';
+    return;
+  }
+  box.innerHTML = availableCategories.map(cat => {
+    const safeCat = escapeJsArg(cat);
+    return `
+      <div class="setting-row-item">
+        <span class="setting-row-name">${cat}</span>
+        <div class="setting-row-actions">
+          <button type="button" class="btn-mini-edit" onclick="editCategory('${safeCat}')">✏️ تعديل</button>
+          <button type="button" class="btn-mini-delete" onclick="deleteCategory('${safeCat}')">🗑️ حذف</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSizesList() {
+  const box = document.getElementById('sizesManageList');
+  if (!box) return;
+  if (!availableSizes.length) {
+    box.innerHTML = '<div class="hint">لا توجد مقاسات مسجلة.</div>';
+    return;
+  }
+  box.innerHTML = availableSizes.map(sz => {
+    const safeSz = escapeJsArg(sz);
+    return `
+      <div class="setting-row-item">
+        <span class="setting-row-name">${sz}</span>
+        <div class="setting-row-actions">
+          <button type="button" class="btn-mini-edit" onclick="editSize('${safeSz}')">✏️ تعديل</button>
+          <button type="button" class="btn-mini-delete" onclick="deleteSize('${safeSz}')">🗑️ حذف</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderStoreSettings() {
+  const box = document.getElementById('storeSettingsList');
+  if (!box) return;
+  const entries = Object.entries(storeSettingsObj || {});
+  if (!entries.length) {
+    box.innerHTML = '<div class="hint">لا توجد إعدادات مسجلة في صفحة Settings.</div>';
+    return;
+  }
+
+  box.innerHTML = entries.map(([k, v], idx) => {
+    const safeValAttr = String(v ?? "").replace(/"/g, '&quot;');
+    const safeJsKey = escapeJsArg(k);
+
+    return `
+      <div class="setting-kv-card">
+        <div class="setting-kv-key">${k}</div>
+        <input type="text" id="setting-val-${idx}" value="${safeValAttr}" />
+        <div class="setting-row-actions">
+          <button type="button" class="btn-mini-edit" onclick="saveSettingItem(${idx}, '${safeJsKey}')">💾 حفظ</button>
+          <button type="button" class="btn-mini-delete" onclick="deleteSettingItem('${safeJsKey}')">🗑️ حذف</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function autoUploadStoreImage(event, settingKey) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  showStoreSettingsStatus('loading', `⏳ جاري رفع صورة ${settingKey} تلقائياً...`);
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+  try {
+    const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+      method: 'POST',
+      body: formData
+    });
+    const uploadData = await uploadRes.json();
+
+    if (!uploadData.secure_url) {
+      throw new Error(uploadData.error?.message || 'فشل رفع الصورة');
+    }
+
+    const saveRes = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: "save_setting",
+        password: verifiedPassword || ADMIN_PASSWORD,
+        key: settingKey,
+        value: uploadData.secure_url
+      })
+    });
+    const saveData = await saveRes.json();
+
+    if (saveData.status === "success") {
+      showStoreSettingsStatus('success', `✅ تم رفع وحفظ ${settingKey} تلقائياً!`);
+      await loadSheetData();
+    } else {
+      showStoreSettingsStatus('error', '❌ ' + (saveData.message || 'تعذر حفظ الرابط في الإعدادات.'));
+    }
+  } catch (err) {
+    showStoreSettingsStatus('error', '❌ حدث خطأ أثناء رفع الصورة تلقائياً.');
+  } finally {
+    event.target.value = '';
+  }
+}
+
+async function addNewSetting() {
+  const keyInput = document.getElementById('newSettingKeyInput');
+  const valInput = document.getElementById('newSettingValInput');
+  const btn = document.getElementById('addSettingBtn');
+
+  const key = keyInput.value.trim();
+  const value = valInput.value.trim();
+
+  if (!key) {
+    showStoreSettingsStatus('error', '❌ اكتب اسم الإعداد أولاً.');
+    keyInput.focus();
+    return;
+  }
+
+  btn.disabled = true;
+  showStoreSettingsStatus('loading', '⏳ جاري حفظ الإعداد في صفحة Settings...');
+
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: "save_setting",
+        password: verifiedPassword || ADMIN_PASSWORD,
+        key: key,
+        value: value
+      })
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+      showStoreSettingsStatus('success', '✅ ' + (data.message || 'تم حفظ الإعداد بنجاح.'));
+      keyInput.value = '';
+      valInput.value = '';
+      await loadSheetData();
+    } else {
+      showStoreSettingsStatus('error', '❌ ' + (data.message || 'تعذر حفظ الإعداد.'));
+    }
+  } catch (err) {
+    showStoreSettingsStatus('error', '❌ تعذر الاتصال بالسيرفر.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function saveSettingItem(index, keyName) {
+  const input = document.getElementById(`setting-val-${index}`);
+  if (!input) return;
+  const newVal = input.value.trim();
+
+  showStoreSettingsStatus('loading', `⏳ جاري تحديث "${keyName}"...`);
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: "save_setting",
+        password: verifiedPassword || ADMIN_PASSWORD,
+        key: keyName,
+        value: newVal
+      })
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+      showStoreSettingsStatus('success', '✅ ' + (data.message || 'تم تحديث الإعداد بنجاح.'));
+      await loadSheetData();
+    } else {
+      showStoreSettingsStatus('error', '❌ ' + (data.message || 'تعذر تحديث الإعداد.'));
+    }
+  } catch (err) {
+    showStoreSettingsStatus('error', '❌ تعذر الاتصال بالسيرفر.');
+  }
+}
+
+async function deleteSettingItem(keyName) {
+  if (!confirm(`هل أنت متأكد من حذف الإعداد "${keyName}"؟`)) return;
+
+  showStoreSettingsStatus('loading', `⏳ جاري حذف "${keyName}"...`);
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: "delete_setting",
+        password: verifiedPassword || ADMIN_PASSWORD,
+        key: keyName
+      })
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+      showStoreSettingsStatus('success', '✅ ' + (data.message || 'تم حذف الإعداد بنجاح.'));
+      await loadSheetData();
+    } else {
+      showStoreSettingsStatus('error', '❌ ' + (data.message || 'تعذر حذف الإعداد.'));
+    }
+  } catch (err) {
+    showStoreSettingsStatus('error', '❌ تعذر الاتصال بالسيرفر.');
   }
 }
 
@@ -111,6 +425,41 @@ async function addNewCategory() {
   }
 }
 
+function editCategory(oldName) {
+  openItemEditModal({
+    type: 'category',
+    oldValue: oldName,
+    title: '✏️ تعديل القسم',
+    subtitle: `القسم الحالي: ${oldName}`,
+    placeholder: 'اكتب الاسم الجديد للقسم...'
+  });
+}
+
+async function deleteCategory(catName) {
+  if (!confirm(`هل أنت متأكد من حذف القسم "${catName}"؟`)) return;
+
+  showQuickMsg('catStatusMsg', 'loading', '⏳ جاري حذف القسم...');
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: "delete_category",
+        password: verifiedPassword || ADMIN_PASSWORD,
+        category: catName
+      })
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+      showQuickMsg('catStatusMsg', 'success', '✅ ' + (data.message || 'تم حذف القسم بنجاح.'));
+      await loadSheetData();
+    } else {
+      showQuickMsg('catStatusMsg', 'error', '❌ ' + (data.message || 'تعذر حذف القسم.'));
+    }
+  } catch (err) {
+    showQuickMsg('catStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
+  }
+}
+
 async function addNewSize() {
   const input = document.getElementById('newSizeInput');
   const btn = document.getElementById('addSizeBtn');
@@ -141,6 +490,7 @@ async function addNewSize() {
       if (!availableSizes.includes(addedSize)) {
         availableSizes.push(addedSize);
       }
+      renderSizesList();
       refreshSizeDropdowns(addedSize);
       input.value = '';
       showQuickMsg('sizeStatusMsg', 'success', '✅ ' + (data.message || 'تم إضافة المقاس بنجاح!'));
@@ -151,6 +501,41 @@ async function addNewSize() {
     showQuickMsg('sizeStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
   } finally {
     btn.disabled = false;
+  }
+}
+
+function editSize(oldSize) {
+  openItemEditModal({
+    type: 'size',
+    oldValue: oldSize,
+    title: '✏️ تعديل المقاس',
+    subtitle: `المقاس الحالي: ${oldSize}`,
+    placeholder: 'اكتب المقاس الجديد...'
+  });
+}
+
+async function deleteSize(sizeVal) {
+  if (!confirm(`هل أنت متأكد من حذف المقاس "${sizeVal}"؟`)) return;
+
+  showQuickMsg('sizeStatusMsg', 'loading', '⏳ جاري حذف المقاس...');
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: "delete_size",
+        password: verifiedPassword || ADMIN_PASSWORD,
+        size: sizeVal
+      })
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+      showQuickMsg('sizeStatusMsg', 'success', '✅ ' + (data.message || 'تم حذف المقاس بنجاح.'));
+      await loadSheetData();
+    } else {
+      showQuickMsg('sizeStatusMsg', 'error', '❌ ' + (data.message || 'تعذر حذف المقاس.'));
+    }
+  } catch (err) {
+    showQuickMsg('sizeStatusMsg', 'error', '❌ تعذر الاتصال بالسيرفر.');
   }
 }
 
@@ -302,8 +687,13 @@ function closeDeleteModalOnBackdrop(event) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.getElementById('deleteConfirmModal').classList.contains('open')) {
-    closeDeleteModal();
+  if (e.key === 'Escape') {
+    if (document.getElementById('itemEditModal')?.classList.contains('open')) {
+      closeItemEditModal();
+    }
+    if (document.getElementById('deleteConfirmModal')?.classList.contains('open')) {
+      closeDeleteModal();
+    }
   }
 });
 
@@ -363,8 +753,8 @@ function renderManageProducts() {
   }
 
   listEl.innerHTML = filtered.map(prod => {
-    const safeId = String(prod.id || "").replace(/'/g, "\\'");
-    const safeName = String(prod.name || "").replace(/'/g, "\\'");
+    const safeId = escapeJsArg(prod.id);
+    const safeName = escapeJsArg(prod.name);
     const imgSrc = prod.image_url || prod.image || "";
     const pricesText = prod.raw_prices || (Array.isArray(prod.prices) ? prod.prices.join(', ') : "");
     const sizesText = prod.raw_sizes || (Array.isArray(prod.sizes) ? prod.sizes.join(', ') : "");
@@ -404,6 +794,9 @@ async function loadSheetData() {
     const data = await response.json();
 
     if (data.status === "success") {
+      storeSettingsObj = data.settings || {};
+      renderStoreSettings();
+
       const listSource = Array.isArray(data.admin_products)
         ? data.admin_products
         : (Array.isArray(data.products) ? data.products : []);
@@ -418,9 +811,12 @@ async function loadSheetData() {
         cats = [...new Set(listSource.map(p => p.category).filter(Boolean))];
       }
 
-      if (cats.length > 0) {
+      availableCategories = [...new Set(cats.map(c => String(c).trim()).filter(Boolean))];
+      renderCategoriesList();
+
+      if (availableCategories.length > 0) {
         categorySelect.innerHTML = '<option value="" disabled selected>اختر القسم المناسب...</option>';
-        cats.forEach(cat => {
+        availableCategories.forEach(cat => {
           const opt = document.createElement('option');
           opt.value = cat;
           opt.textContent = cat;
@@ -435,10 +831,14 @@ async function loadSheetData() {
 
       if (Array.isArray(data.sizes) && data.sizes.length > 0) {
         availableSizes = [...new Set(data.sizes.map(s => String(s).trim()).filter(Boolean))];
-        refreshSizeDropdowns();
       }
+      renderSizesList();
+      refreshSizeDropdowns();
     } else {
       categorySelect.innerHTML = '<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>';
+      renderCategoriesList();
+      renderSizesList();
+      renderStoreSettings();
     }
   } catch (err) {
     console.error("خطأ في جلب البيانات:", err);
@@ -650,31 +1050,4 @@ async function saveProduct(event) {
     prices: pricesArr.join(', '),
     discount_prices: hasAnyDiscount ? discountsArr.join(', ') : '',
     stock: Number(document.getElementById('prodStock').value) || 0,
-    active: document.getElementById('prodActive').value,
-    image_url: imageUrl,
-    description: document.getElementById('prodDesc').value.trim()
-  };
-
-  try {
-    const res = await fetch(GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    });
-    const result = await res.json();
-
-    if (result.status === "success") {
-      formStatus.className = 'status-msg success';
-      formStatus.textContent = '🎉 ' + (result.message || (isEdit ? 'تم تعديل المنتج بنجاح!' : 'تم إضافة المنتج بنجاح! سيظهر في المتجر فوراً.'));
-      resetFormToAddMode();
-      await loadSheetData();
-    } else {
-      formStatus.className = 'status-msg error';
-      formStatus.textContent = '❌ ' + (result.message || 'تعذر حفظ المنتج.');
-    }
-  } catch (err) {
-    formStatus.className = 'status-msg error';
-    formStatus.textContent = '❌ تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
-  } finally {
-    saveBtn.disabled = false;
-  }
-}
+    active: document

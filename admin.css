@@ -209,6 +209,92 @@ body {
   display: none;
 }
 
+.manage-list-box {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.setting-row-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--soft-bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.setting-row-name {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+.setting-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-mini-edit {
+  background: var(--primary);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-mini-delete {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid #fecaca;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.settings-rows-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.setting-kv-card {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr auto;
+  gap: 10px;
+  align-items: center;
+  background: var(--soft-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 700px) {
+  .setting-kv-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.setting-kv-key {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
 .card {
   background: var(--card);
   padding: 26px;
@@ -470,7 +556,8 @@ textarea {
 .order-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .order-controls select { width: auto; min-width: 170px; padding: 8px 12px; background: #ffffff; }
 
-.confirm-modal-backdrop {
+.confirm-modal-backdrop,
+.edit-modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(16, 25, 38, 0.62);
@@ -478,12 +565,14 @@ textarea {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 500;
+  z-index: 600;
 }
 
-.confirm-modal-backdrop.open { display: flex; }
+.confirm-modal-backdrop.open,
+.edit-modal-backdrop.open { display: flex; }
 
-.confirm-modal-box {
+.confirm-modal-box,
+.edit-modal-box {
   width: 100%;
   max-width: 420px;
   background: var(--card);
@@ -491,6 +580,10 @@ textarea {
   border-top: 4px solid var(--accent);
   border-radius: 14px;
   padding: 24px 22px;
+  box-shadow: 0 12px 30px rgba(22, 35, 54, 0.18);
+}
+
+.confirm-modal-box {
   text-align: center;
 }
 
@@ -509,8 +602,10 @@ textarea {
   font-weight: 800;
 }
 
-.confirm-modal-title { margin: 0 0 8px 0; font-size: 1.15rem; font-weight: 800; color: var(--primary); }
-.confirm-modal-desc { margin: 0 0 18px 0; font-size: 0.92rem; color: var(--muted); font-weight: 600; }
+.confirm-modal-title,
+.edit-modal-title { margin: 0 0 8px 0; font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+.confirm-modal-desc,
+.edit-modal-sub { margin: 0 0 16px 0; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
 
 .confirm-product-highlight {
   display: inline-block;
@@ -524,12 +619,36 @@ textarea {
   font-size: 0.9rem;
 }
 
-.confirm-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.edit-modal-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  background: var(--soft-bg);
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.confirm-modal-actions,
+.edit-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 .btn-modal-cancel {
   background: #f2eee5;
   color: var(--primary);
   border: 1.5px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-modal-save {
+  background: var(--primary);
+  color: var(--accent);
+  border: 1px solid var(--accent);
   padding: 10px 14px;
   border-radius: 10px;
   font-size: 0.92rem;
