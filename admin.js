@@ -12,6 +12,35 @@ let sheetOrders = [];
 let pendingDeleteProduct = null;
 let pendingItemEdit = null;
 
+window.checkLogin = function () {
+  const passInput = document.getElementById('adminPass');
+  const errEl = document.getElementById('loginError');
+  const loginScreen = document.getElementById('loginScreen');
+  const adminPanel = document.getElementById('adminPanel');
+
+  const rawVal = passInput ? passInput.value.trim() : "";
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+  const pass = rawVal.replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)));
+
+  if (pass === ADMIN_PASSWORD) {
+    verifiedPassword = pass;
+    if (errEl) errEl.style.display = 'none';
+    if (loginScreen) loginScreen.style.display = 'none';
+    if (adminPanel) adminPanel.style.display = 'block';
+
+    try { switchAdminTab('product'); } catch (e) {}
+    try {
+      if (document.querySelectorAll('#sizeRowsContainer .variant-row').length === 0) {
+        addSizeRow();
+      }
+    } catch (e) {}
+    try { loadSheetData(); } catch (e) {}
+    try { loadOrders(); } catch (e) {}
+  } else if (errEl) {
+    errEl.style.display = 'block';
+  }
+};
+
 function escapeJsArg(str) {
   return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
@@ -36,6 +65,7 @@ function switchAdminTab(tabName) {
 
 function showQuickMsg(elId, type, text) {
   const el = document.getElementById(elId);
+  if (!el) return;
   el.className = `quick-msg ${type}`;
   el.textContent = text;
   el.style.display = 'block';
@@ -43,6 +73,7 @@ function showQuickMsg(elId, type, text) {
 
 function showManageStatus(type, text) {
   const el = document.getElementById('manageStatusMsg');
+  if (!el) return;
   el.className = `status-msg ${type}`;
   el.textContent = text;
   el.style.display = 'block';
@@ -152,7 +183,7 @@ async function confirmItemEditModal() {
 function appendCategoryOption(catName, selectIt = true) {
   const categorySelect = document.getElementById('prodCategory');
   const clean = String(catName || "").trim();
-  if (!clean) return;
+  if (!clean || !categorySelect) return;
 
   [...categorySelect.options].forEach(opt => {
     if (opt.value === "" && opt.textContent.includes("لا توجد")) {
@@ -553,6 +584,7 @@ function buildSizeOptions(selectedValue = "") {
 
 function addSizeRow(sizeVal = "", priceVal = "", discountVal = "") {
   const container = document.getElementById('sizeRowsContainer');
+  if (!container) return;
   const row = document.createElement('div');
   row.className = 'variant-row';
   row.innerHTML = `
@@ -737,7 +769,8 @@ async function executeConfirmedDelete() {
 
 function renderManageProducts() {
   const listEl = document.getElementById('productsManageList');
-  const query = (document.getElementById('manageSearchInput').value || "").trim().toLowerCase();
+  if (!listEl) return;
+  const query = (document.getElementById('manageSearchInput')?.value || "").trim().toLowerCase();
 
   const filtered = sheetProducts.filter(p => {
     if (!query) return true;
@@ -787,7 +820,7 @@ function renderManageProducts() {
 
 async function loadSheetData() {
   const categorySelect = document.getElementById('prodCategory');
-  const prevCategory = categorySelect.value;
+  const prevCategory = categorySelect ? categorySelect.value : "";
 
   try {
     const response = await fetch(GOOGLE_SCRIPT_URL);
@@ -814,19 +847,21 @@ async function loadSheetData() {
       availableCategories = [...new Set(cats.map(c => String(c).trim()).filter(Boolean))];
       renderCategoriesList();
 
-      if (availableCategories.length > 0) {
-        categorySelect.innerHTML = '<option value="" disabled selected>اختر القسم المناسب...</option>';
-        availableCategories.forEach(cat => {
-          const opt = document.createElement('option');
-          opt.value = cat;
-          opt.textContent = cat;
-          categorySelect.appendChild(opt);
-        });
-        if (prevCategory && [...categorySelect.options].some(o => o.value === prevCategory)) {
-          categorySelect.value = prevCategory;
+      if (categorySelect) {
+        if (availableCategories.length > 0) {
+          categorySelect.innerHTML = '<option value="" disabled selected>اختر القسم المناسب...</option>';
+          availableCategories.forEach(cat => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            categorySelect.appendChild(opt);
+          });
+          if (prevCategory && [...categorySelect.options].some(o => o.value === prevCategory)) {
+            categorySelect.value = prevCategory;
+          }
+        } else {
+          categorySelect.innerHTML = '<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>';
         }
-      } else {
-        categorySelect.innerHTML = '<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>';
       }
 
       if (Array.isArray(data.sizes) && data.sizes.length > 0) {
@@ -835,15 +870,20 @@ async function loadSheetData() {
       renderSizesList();
       refreshSizeDropdowns();
     } else {
-      categorySelect.innerHTML = '<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>';
+      if (categorySelect) {
+        categorySelect.innerHTML = '<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>';
+      }
       renderCategoriesList();
       renderSizesList();
       renderStoreSettings();
     }
   } catch (err) {
     console.error("خطأ في جلب البيانات:", err);
-    categorySelect.innerHTML = '<option value="" disabled selected>خطأ في تحميل الأقسام</option>';
-    document.getElementById('productsManageList').innerHTML = '<div class="hint">تعذر تحميل قائمة المنتجات.</div>';
+    if (categorySelect) {
+      categorySelect.innerHTML = '<option value="" disabled selected>خطأ في تحميل الأقسام</option>';
+    }
+    const listEl = document.getElementById('productsManageList');
+    if (listEl) listEl.innerHTML = '<div class="hint">تعذر تحميل قائمة المنتجات.</div>';
   }
 }
 
@@ -934,25 +974,6 @@ async function updateOrderStatus(orderId) {
     }
   } catch (err) {
     showOrdersStatus('error', '❌ خطأ في الاتصال بالسيرفر.');
-  }
-}
-
-function checkLogin() {
-  const pass = document.getElementById('adminPass').value.trim();
-  const errEl = document.getElementById('loginError');
-  if (pass === ADMIN_PASSWORD) {
-    verifiedPassword = pass;
-    errEl.style.display = 'none';
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('adminPanel').style.display = 'block';
-    switchAdminTab('product');
-    if (document.querySelectorAll('#sizeRowsContainer .variant-row').length === 0) {
-      addSizeRow();
-    }
-    loadSheetData();
-    loadOrders();
-  } else {
-    errEl.style.display = 'block';
   }
 }
 
@@ -1050,4 +1071,31 @@ async function saveProduct(event) {
     prices: pricesArr.join(', '),
     discount_prices: hasAnyDiscount ? discountsArr.join(', ') : '',
     stock: Number(document.getElementById('prodStock').value) || 0,
-    active: document
+    active: document.getElementById('prodActive').value,
+    image_url: imageUrl,
+    description: document.getElementById('prodDesc').value.trim()
+  };
+
+  try {
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+
+    if (result.status === "success") {
+      formStatus.className = 'status-msg success';
+      formStatus.textContent = '🎉 ' + (result.message || (isEdit ? 'تم تعديل المنتج بنجاح!' : 'تم إضافة المنتج بنجاح! سيظهر في المتجر فوراً.'));
+      resetFormToAddMode();
+      await loadSheetData();
+    } else {
+      formStatus.className = 'status-msg error';
+      formStatus.textContent = '❌ ' + (result.message || 'تعذر حفظ المنتج.');
+    }
+  } catch (err) {
+    formStatus.className = 'status-msg error';
+    formStatus.textContent = '❌ تعذر الاتصال بالسيرفر، حاول مرة أخرى.';
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
