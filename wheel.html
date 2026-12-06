@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>عجلة الحظ - معرض أبو سمرة كاربت قويسنا</title>
 
-    <!-- وسوم المعاينة عند مشاركة الرابط (Open Graph) -->
     <meta property="og:title" content="لف عجلة الحظ واكسب مع معرض أبو سمرة كاربت قويسنا 🎉">
     <meta property="og:description" content="جرب حظك الآن واكسب خصومات فورية وهدايا قيمة من معرض أبو سمرة كاربت - قويسنا!">
     <meta property="og:image" content="share-preview.jpg">
@@ -427,15 +426,24 @@
             font-weight: 800;
         }
 
+        .admin-table input[type="text"],
         .admin-table input[type="number"] {
-            width: 52px;
-            padding: 4px;
+            padding: 5px;
             text-align: center;
             border-radius: 6px;
             border: 1px solid #f59e0b;
             background: #1a0506;
             color: #fff;
             font-weight: 700;
+        }
+
+        .admin-table input[type="text"] {
+            width: 100%;
+            min-width: 120px;
+        }
+
+        .admin-table input[type="number"] {
+            width: 52px;
         }
 
         .admin-table input[type="checkbox"] {
@@ -451,6 +459,52 @@
             justify-content: center;
             flex-wrap: wrap;
             margin-top: 14px;
+        }
+
+        .password-prompt-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .password-box {
+            background: #1e090a;
+            border: 2px solid #f59e0b;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.5);
+        }
+
+        .password-box h3 {
+            color: var(--gold-bright);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #f59e0b;
+            background: #2a0a0b;
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .password-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
         }
 
         .btn-danger {
@@ -518,6 +572,7 @@
         جميع الحقوق محفوظة © معرض أبو سمرة كاربت - قويسنا
     </footer>
 
+    <!-- نافذة النتيجة -->
     <div class="modal-overlay" id="result-modal">
         <div class="modal-box">
             <h2 id="result-title">🎉 مبروك كسبت معانا! 🎉</h2>
@@ -527,21 +582,49 @@
                 📸 هام جداً: التقط شاشة (Screenshot) لنتيجتك فوراً!
             </div>
 
-            <div class="instructions" id="result-instructions"></div>
+            <div class="instructions" id="result-instructions">
+                <strong>لتأكيد واستلام جائزتك من معرض أبو سمرة كاربت:</strong>
+                <ul>
+                    <li>اضغط زر التقاط الشاشة بهاتفك أو حاسوبك واحفظ الصورة.</li>
+                    <li>ضع الصورة في تعليق على بوست المسابقة في صفحتنا.</li>
+                    <li>اعمل <strong>منشن لـ 5 من أصحابك</strong> في التعليق.</li>
+                    <li>تأكد إنك عامل <strong>متابعة (Follow)</strong> للصفحة.</li>
+                </ul>
+            </div>
+
+            <div class="instructions" id="bad-luck-instructions" style="background: rgba(185, 28, 28, 0.2); border-right-color: #ef4444; display: none;">
+                <strong>حظ أوفر المرة القادمة! لا تيأس:</strong>
+                <p style="margin-top: 8px;">عشان تكسب معانا فرصة جديدة وتدخل السحب، <strong>اعمل منشن لصحابك</strong> في التعليقات على بوست المسابقة!</p>
+            </div>
+
             <button class="btn-close" onclick="closeModal('result-modal')">فهمت وموافق</button>
         </div>
     </div>
 
+    <!-- نافذة إدخال الرقم السري المخصصة -->
+    <div class="password-prompt-overlay" id="password-overlay">
+        <div class="password-box">
+            <h3>⚙️ لوحة التحكم</h3>
+            <p style="color: #ccc; margin-bottom: 15px; font-size: 0.9rem;">أدخل كلمة مرور المدير للوصول لإعدادات الجوائز:</p>
+            <input type="password" class="password-input" id="password-input" placeholder="كلمة المرور">
+            <div class="password-btns">
+                <button class="btn-success" onclick="verifyPassword()">دخول</button>
+                <button class="btn-danger" onclick="closeModal('password-overlay')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة لوحة التحكم المعدلة -->
     <div class="modal-overlay" id="admin-modal">
-        <div class="modal-box">
+        <div class="modal-box" style="max-width: 600px;">
             <h2>⚙️ لوحة تحكم الجوائز</h2>
-            <p style="font-size: 0.82rem; color: #d1d5db;">حدد الجوائز المسموح للعجلة بالوقوف عليها ونسبة الحظ لكل جائزة:</p>
+            <p style="font-size: 0.85rem; color: #d1d5db; margin-bottom: 10px;">قم بتعديل أسماء الجوائز، تفعيلها، وتحديد نسب الحظ (الأوزان):</p>
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>الجائزة</th>
-                        <th>تفعيل الوقوف</th>
-                        <th>نسبة الحظ (الوزن)</th>
+                        <th style="width: 50%;">اسم الجائزة</th>
+                        <th>تفعيل</th>
+                        <th>الوزن</th>
                     </tr>
                 </thead>
                 <tbody id="admin-prizes-body"></tbody>
@@ -748,35 +831,21 @@
             const titleEl = document.getElementById('result-title');
             const prizeEl = document.getElementById('won-prize-text');
             const instEl = document.getElementById('result-instructions');
+            const badLuckInstEl = document.getElementById('bad-luck-instructions');
             const ssEl = document.getElementById('ss-callout');
 
             prizeEl.innerText = prizeLabel;
 
             if (prizeLabel.includes("حظ أوفر")) {
-                titleEl.innerText = "😅 حظ أوفر المرة القادمة!";
+                titleEl.innerText = "حظ أوفر المرة القادمة!";
+                instEl.style.display = "none";
                 ssEl.style.display = "none";
-                instEl.style.display = "block";
-                instEl.innerHTML = `
-                    <strong>عايز فرصة تانية تلف العجلة وتكسب؟ 🎁</strong>
-                    <ul>
-                        <li>ادخل على بوست المسابقة في صفحتنا.</li>
-                        <li>اعمل <strong>منشن لـ 5 من أصحابك</strong> في التعليقات عشان تكسب فرصة جديدة!</li>
-                        <li>تأكد إنك عامل <strong>متابعة (Follow)</strong> للصفحة عشان يوصلك كل عروضنا وهدايانا.</li>
-                    </ul>
-                `;
+                badLuckInstEl.style.display = "block";
             } else {
                 titleEl.innerText = "🎉 مبروك كسبت معانا! 🎉";
-                ssEl.style.display = "block";
                 instEl.style.display = "block";
-                instEl.innerHTML = `
-                    <strong>لتأكيد واستلام جائزتك من معرض أبو سمرة كاربت:</strong>
-                    <ul>
-                        <li>اضغط زر التقاط الشاشة بهاتفك أو حاسوبك واحفظ الصورة.</li>
-                        <li>ضع الصورة في تعليق على بوست المسابقة في صفحتنا.</li>
-                        <li>اعمل <strong>منشن لـ 5 من أصحابك</strong> في التعليق.</li>
-                        <li>تأكد إنك عامل <strong>متابعة (Follow)</strong> للصفحة.</li>
-                    </ul>
-                `;
+                ssEl.style.display = "block";
+                badLuckInstEl.style.display = "none";
             }
 
             document.getElementById('result-modal').style.display = 'flex';
@@ -784,8 +853,12 @@
 
         function closeModal(id) {
             document.getElementById(id).style.display = 'none';
+            if(id === 'password-overlay') {
+                document.getElementById('password-input').value = '';
+            }
         }
 
+        // منطق الزر المخفي (5 ضغطات) لفتح نافذة إدخال الباسورد الأنيقة
         let tapCount = 0;
         let tapTimer = null;
         document.getElementById('secret-trigger').addEventListener('click', () => {
@@ -795,15 +868,30 @@
 
             if (tapCount >= 5) {
                 tapCount = 0;
-                const pass = prompt("أدخل كلمة مرور لوحة التحكم:");
-                if (pass === ADMIN_PASS) {
-                    openAdminPanel();
-                } else if (pass !== null) {
-                    alert("كلمة المرور غير صحيحة!");
-                }
+                document.getElementById('password-overlay').style.display = 'flex';
+                document.getElementById('password-input').focus();
             }
         });
 
+        function verifyPassword() {
+            const inputPass = document.getElementById('password-input').value;
+            if (inputPass === ADMIN_PASS) {
+                closeModal('password-overlay');
+                openAdminPanel();
+            } else {
+                alert("كلمة المرور غير صحيحة!");
+                document.getElementById('password-input').value = '';
+            }
+        }
+
+        // دعم الضغط على زر Enter في حقل الباسورد
+        document.getElementById('password-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                verifyPassword();
+            }
+        });
+
+        // فتح وبناء جدول لوحة التحكم مع حقول نصية للأسماء
         function openAdminPanel() {
             const tbody = document.getElementById('admin-prizes-body');
             tbody.innerHTML = '';
@@ -811,7 +899,7 @@
             prizes.forEach((p, index) => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td style="text-align: right; font-weight: bold;">${p.label}</td>
+                    <td><input type="text" id="label-${index}" value="${p.label}"></td>
                     <td><input type="checkbox" id="chk-${index}" ${p.enabled ? 'checked' : ""}></td>
                     <td><input type="number" id="wgt-${index}" value="${p.weight}" min="0" max="100"></td>
                 `;
@@ -821,10 +909,16 @@
             document.getElementById('admin-modal').style.display = 'flex';
         }
 
+        // حفظ إعدادات لوحة التحكم بما فيها الأسماء الجديدة والأوزان
         function saveAdminSettings() {
             prizes.forEach((p, index) => {
+                const newLabel = document.getElementById(`label-${index}`).value.trim();
                 const isChecked = document.getElementById(`chk-${index}`).checked;
                 const weightVal = parseInt(document.getElementById(`wgt-${index}`).value, 10) || 0;
+                
+                if (newLabel !== "") {
+                    p.label = newLabel;
+                }
                 p.enabled = isChecked;
                 p.weight = isChecked ? (weightVal > 0 ? weightVal : 10) : 0;
             });
