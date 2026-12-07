@@ -361,6 +361,30 @@
             word-break: break-word;
         }
 
+        .verification-code-box {
+            background: #110304;
+            border: 1px dashed var(--gold-bright);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .verification-label {
+            font-size: 0.85rem;
+            color: #d1d5db;
+            margin-bottom: 4px;
+        }
+
+        .verification-code {
+            font-family: monospace;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: 2px;
+        }
+
         .instructions {
             background: rgba(255, 255, 255, 0.06);
             padding: clamp(11px, 3vw, 16px);
@@ -605,14 +629,20 @@
             <h2 id="result-title">🎉 مبروك كسبت معانا! 🎉</h2>
             <div class="prize-highlight" id="won-prize-text"></div>
 
+            <!-- مربع كود التحقق الفريد -->
+            <div class="verification-code-box" id="verification-box">
+                <div class="verification-label">🔒 كود التحقق الخاص بك (مهم جداً):</div>
+                <div class="verification-code" id="unique-verification-code">------</div>
+            </div>
+
             <div class="ss-callout" id="ss-callout">
-                📸 هام جداً: التقط شاشة (Screenshot) لنتيجتك فوراً!
+                📸 هام جداً: التقط شاشة (Screenshot) لنتيجتك وكود التحقق فوراً!
             </div>
 
             <div class="instructions" id="result-instructions">
                 <strong>لتأكيد واستلام جائزتك من معرض أبو سمرة كاربت:</strong>
                 <ul>
-                    <li>اضغط زر التقاط الشاشة بهاتفك أو حاسوبك واحفظ الصورة.</li>
+                    <li>اضغط زر التقاط الشاشة بهاتفك أو حاسوبك واحفظ الصورة (تأكد من ظهور كود التحقق).</li>
                     <li>ضع الصورة في تعليق على بوست المسابقة في صفحتنا.</li>
                     <li>اعمل <strong>منشن لـ 5 من أصحابك</strong> في التعليق.</li>
                     <li>تأكد إنك عامل <strong>متابعة (Follow)</strong> للصفحة.</li>
@@ -674,20 +704,31 @@
             { color: "#991b1b", textColor: "#ffffff" },
             { color: "#1e293b", textColor: "#fde047" },
             { color: "#b45309", textColor: "#ffffff" },
-            { color: "#7f1d1d", textColor: "#ffffff" },
+            { color: "#0f766e", textColor: "#ffffff" },
             { color: "#eab308", textColor: "#1f0708" },
-            { color: "#450a0a", textColor: "#fde047" },
-            { color: "#f59e0b", textColor: "#1f0708" }
+            { color: "#4c1d95", textColor: "#fde047" },
+            { color: "#15803d", textColor: "#ffffff" },
+            { color: "#be123c", textColor: "#ffffff" },
+            { color: "#1d4ed8", textColor: "#ffffff" },
+            { color: "#c2410c", textColor: "#ffffff" },
+            { color: "#0369a1", textColor: "#ffffff" },
+            { color: "#6d28d9", textColor: "#ffffff" },
+            { color: "#a16207", textColor: "#ffffff" },
+            { color: "#047857", textColor: "#ffffff" },
+            { color: "#9d174d", textColor: "#ffffff" },
+            { color: "#334155", textColor: "#fde047" },
+            { color: "#b91c1c", textColor: "#fde047" },
+            { color: "#3730a3", textColor: "#fde047" }
         ];
 
         const defaultPrizes = [
             { id: 1, label: "خصم 10%", color: "#991b1b", textColor: "#ffffff", enabled: true, weight: 40 },
             { id: 2, label: "حظ أوفر", color: "#1e293b", textColor: "#fde047", enabled: true, weight: 30 },
             { id: 3, label: "خصم 35%", color: "#b45309", textColor: "#ffffff", enabled: true, weight: 15 },
-            { id: 4, label: "خصم 30%", color: "#7f1d1d", textColor: "#ffffff", enabled: true, weight: 15 },
+            { id: 4, label: "خصم 30%", color: "#0f766e", textColor: "#ffffff", enabled: true, weight: 15 },
             { id: 5, label: "شحن 100ج فودافون كاش", color: "#eab308", textColor: "#1f0708", enabled: false, weight: 0 },
-            { id: 6, label: "قسيمة مشتريات 500ج", color: "#450a0a", textColor: "#fde047", enabled: false, weight: 0 },
-            { id: 7, label: "طقم حمام هدية", color: "#f59e0b", textColor: "#1f0708", enabled: false, weight: 0 }
+            { id: 6, label: "قسيمة مشتريات 500ج", color: "#4c1d95", textColor: "#fde047", enabled: false, weight: 0 },
+            { id: 7, label: "طقم حمام هدية", color: "#15803d", textColor: "#ffffff", enabled: false, weight: 0 }
         ];
 
         function normalizeWheelPrizes(list) {
@@ -701,8 +742,8 @@
                     label: String(item.label || item.name || "").trim(),
                     enabled,
                     weight,
-                    color: item.color || palette.color,
-                    textColor: item.textColor || palette.textColor
+                    color: palette.color,
+                    textColor: palette.textColor
                 };
             }).filter(p => p.label !== "");
         }
@@ -712,6 +753,7 @@
         );
         const PLAYED_KEY = 'abuSamra_hasPlayed';
         const SAVED_PRIZE_KEY = 'abuSamra_wonPrize';
+        const VERIFICATION_CODE_KEY = 'abuSamra_verificationCode';
 
         const canvas = document.getElementById('wheelCanvas');
         const ctx = canvas.getContext('2d');
@@ -858,16 +900,26 @@
         function checkPlayStatus() {
             const hasPlayed = localStorage.getItem(PLAYED_KEY) === 'true';
             const savedPrize = localStorage.getItem(SAVED_PRIZE_KEY);
+            const savedCode = localStorage.getItem(VERIFICATION_CODE_KEY);
 
             if (hasPlayed) {
                 spinBtn.disabled = true;
                 spinBtn.innerText = "لقد استخدمت محاولتك مسبقاً";
-                savedNoteEl.innerText = savedPrize ? `نتيجتك المسجلة: ${savedPrize}` : "";
+                savedNoteEl.innerText = savedPrize ? `نتيجتك: ${savedPrize} ${savedCode ? '(كود: ' + savedCode + ')' : ''}` : "";
             } else {
                 spinBtn.disabled = false;
                 spinBtn.innerText = "لف العجلة الآن";
                 savedNoteEl.innerText = "";
             }
+        }
+
+        function generateVerificationCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let code = "AS-";
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
         }
 
         function selectWinningPrizeIndex() {
@@ -908,31 +960,37 @@
             setTimeout(() => {
                 isSpinning = false;
                 const wonPrize = prizes[winningIndex];
+                const verificationCode = generateVerificationCode();
 
                 localStorage.setItem(PLAYED_KEY, 'true');
                 localStorage.setItem(SAVED_PRIZE_KEY, wonPrize.label);
+                localStorage.setItem(VERIFICATION_CODE_KEY, verificationCode);
                 checkPlayStatus();
 
-                showResult(wonPrize.label);
+                showResult(wonPrize.label, verificationCode);
             }, 5100);
         });
 
-        function showResult(prizeLabel) {
+        function showResult(prizeLabel, code) {
             const titleEl = document.getElementById('result-title');
             const prizeEl = document.getElementById('won-prize-text');
+            const codeEl = document.getElementById('unique-verification-code');
             const instEl = document.getElementById('result-instructions');
             const badLuckInstEl = document.getElementById('bad-luck-instructions');
             const ssEl = document.getElementById('ss-callout');
 
             prizeEl.innerText = prizeLabel;
+            codeEl.innerText = code;
 
             if (prizeLabel.includes("حظ أوفر")) {
                 titleEl.innerText = "حظ أوفر المرة القادمة!";
+                document.getElementById('verification-box').style.display = "none";
                 instEl.style.display = "none";
                 ssEl.style.display = "none";
                 badLuckInstEl.style.display = "block";
             } else {
                 titleEl.innerText = "🎉 مبروك كسبت معانا! 🎉";
+                document.getElementById('verification-box').style.display = "inline-block";
                 instEl.style.display = "block";
                 ssEl.style.display = "block";
                 badLuckInstEl.style.display = "none";
@@ -1076,6 +1134,7 @@
         function resetDevicePlay() {
             localStorage.removeItem(PLAYED_KEY);
             localStorage.removeItem(SAVED_PRIZE_KEY);
+            localStorage.removeItem(VERIFICATION_CODE_KEY);
             checkPlayStatus();
             showAdminMessage("تم إعادة تفعيل فرصة اللعب لهذا الجهاز بنجاح.");
         }
