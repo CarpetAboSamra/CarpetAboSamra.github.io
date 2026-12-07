@@ -699,7 +699,7 @@
     <!-- مشغلات الصوت المرفوعة على الاستضافة -->
     <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
     <audio id="spin-sound" src="spin.mp3" preload="auto"></audio>
-    <audio id="tick-sound" src="tick.mp3" preload="auto"></audio>
+    <audio id="tick-sound" src="tick.mp3" loop preload="auto"></audio>
 
     <script>
         const ADMIN_PASS = "671981";
@@ -774,8 +774,8 @@
         let adminMsgTimer = null;
         let currentRotation = 0;
         let isSpinning = false;
-        let lastTickSegment = -1;
-        let tickRafId = null;
+        let tickStopTimeout = null;
+        let spinEndTimeout = null;
 
         function startBackgroundMusic() {
             if (!bgMusic || !bgMusic.paused) return;
@@ -783,13 +783,26 @@
             bgMusic.play().catch(() => {});
         }
 
-        function triggerTickSound() {
+        function startWheelTickLoop() {
             if (!tickSound) return;
             try {
+                tickSound.loop = true;
                 tickSound.currentTime = 0;
                 tickSound.volume = 0.75;
                 tickSound.play().catch(() => {});
             } catch (e) {}
+        }
+
+        function stopTickSound() {
+            clearTimeout(tickStopTimeout);
+            tickStopTimeout = null;
+            if (tickSound) {
+                try {
+                    tickSound.pause();
+                    tickSound.loop = false;
+                    tickSound.currentTime = 0;
+                } catch (e) {}
+            }
         }
 
         function startSpinSound() {
@@ -802,45 +815,19 @@
         }
 
         function stopSpinEffects() {
-            cancelAnimationFrame(tickRafId);
-            lastTickSegment = -1;
+            clearTimeout(spinEndTimeout);
+            spinEndTimeout = null;
+            stopTickSound();
             if (spinSound) {
-                spinSound.pause();
-                spinSound.currentTime = 0;
+                try {
+                    spinSound.pause();
+                    spinSound.currentTime = 0;
+                } catch (e) {}
             }
         }
 
-        function trackWheelTicks() {
-            if (!isSpinning || prizes.length === 0) return;
-
-            const style = getComputedStyle(canvas);
-            const transform = style.transform;
-            let angleDeg = currentRotation;
-
-            if (transform && transform !== 'none') {
-                const match = transform.match(/matrix\(([^)]+)\)/);
-                if (match) {
-                    const parts = match[1].split(',').map(Number);
-                    if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-                        angleDeg = Math.atan2(parts[1], parts[0]) * (180 / Math.PI);
-                    }
-                }
-            }
-
-            const numSegments = prizes.length;
-            const segmentAngle = 360 / numSegments;
-            const normalized = ((angleDeg % 360) + 360) % 360;
-            const pointerAngle = (360 - normalized) % 360;
-            const currentSegment = Math.floor(pointerAngle / segmentAngle) % numSegments;
-
-            if (currentSegment !== lastTickSegment) {
-                lastTickSegment = currentSegment;
-                triggerTickSound();
-            }
-
-            tickRafId = requestAnimationFrame(trackWheelTicks);
-        }
-
+        document.addEventListener('DOMContentLoaded', startBackgroundMusic);
+        window.addEventListener('load', startBackgroundMusic);
         document.addEventListener('pointerdown', startBackgroundMusic, { once: true });
 
         function showAdminMessage(text, isError = false) {
@@ -1041,11 +1028,10 @@
 
             isSpinning = true;
             spinBtn.disabled = true;
+            stopSpinEffects();
 
             startSpinSound();
-            lastTickSegment = -1;
-            cancelAnimationFrame(tickRafId);
-            tickRafId = requestAnimationFrame(trackWheelTicks);
+            startWheelTickLoop();
 
             const winningIndex = selectWinningPrizeIndex();
             const numSegments = prizes.length;
@@ -1062,7 +1048,12 @@
             currentRotation += rotationDelta;
             canvas.style.transform = `rotate(${currentRotation}deg)`;
 
-            setTimeout(() => {
+            // إيقاف صوت التكتكة المستمرة قبل لحظة الثبات النهائية بقليل
+            tickStopTimeout = setTimeout(() => {
+                stopTickSound();
+            }, 4650);
+
+            spinEndTimeout = setTimeout(() => {
                 isSpinning = false;
                 stopSpinEffects();
 
