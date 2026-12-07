@@ -453,12 +453,31 @@
             cursor: pointer;
         }
 
+        .admin-status-msg {
+            display: none;
+            margin: 10px 0 6px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            text-align: center;
+            background: rgba(22, 163, 74, 0.18);
+            border: 1px solid rgba(74, 222, 128, 0.55);
+            color: #bbf7d0;
+        }
+
+        .admin-status-msg.error {
+            background: rgba(220, 38, 38, 0.2);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: #fecaca;
+        }
+
         .admin-actions {
             display: flex;
             gap: 8px;
             justify-content: center;
             flex-wrap: wrap;
-            margin-top: 14px;
+            margin-top: 12px;
         }
 
         .password-prompt-overlay {
@@ -498,7 +517,15 @@
             color: #fff;
             font-size: 1.2rem;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 12px;
+        }
+
+        .password-error-msg {
+            display: none;
+            color: #fca5a5;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 14px;
         }
 
         .password-btns {
@@ -607,6 +634,7 @@
             <h3>⚙️ لوحة التحكم</h3>
             <p style="color: #ccc; margin-bottom: 15px; font-size: 0.9rem;">أدخل كلمة مرور المدير للوصول لإعدادات الجوائز:</p>
             <input type="password" class="password-input" id="password-input" placeholder="كلمة المرور">
+            <div class="password-error-msg" id="password-error-msg">كلمة المرور غير صحيحة، حاول مرة أخرى.</div>
             <div class="password-btns">
                 <button class="btn-success" onclick="verifyPassword()">دخول</button>
                 <button class="btn-danger" onclick="closeModal('password-overlay')">إلغاء</button>
@@ -629,6 +657,7 @@
                 </thead>
                 <tbody id="admin-prizes-body"></tbody>
             </table>
+            <div class="admin-status-msg" id="admin-status-msg"></div>
             <div class="admin-actions">
                 <button class="btn-success" onclick="saveAdminSettings()">حفظ الإعدادات</button>
                 <button class="btn-danger" onclick="resetDevicePlay()">إعادة تفعيل اللعب لهذا الجهاز</button>
@@ -639,6 +668,7 @@
 
     <script>
         const ADMIN_PASS = "671981";
+        const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzo9cyGF9knLJ71hpKRcGY9XRmBijDbxY7ZuiQZGhNLaNnBaUvj-_cH-gCKdhXClbxzCA/exec";
 
         const defaultPrizes = [
             { id: 0, label: "خصم 10%", color: "#991b1b", textColor: "#ffffff", enabled: true, weight: 40 },
@@ -659,8 +689,37 @@
         const spinBtn = document.getElementById('spin-btn');
         const savedNoteEl = document.getElementById('saved-prize-note');
         const wheelRing = document.getElementById('wheelRing');
+        const adminStatusEl = document.getElementById('admin-status-msg');
+        let adminMsgTimer = null;
         let currentRotation = 0;
         let isSpinning = false;
+
+        function showAdminMessage(text, isError = false) {
+            clearTimeout(adminMsgTimer);
+            adminStatusEl.textContent = text;
+            adminStatusEl.classList.toggle('error', isError);
+            adminStatusEl.style.display = 'block';
+            adminMsgTimer = setTimeout(() => {
+                adminStatusEl.style.display = 'none';
+            }, 3500);
+        }
+
+        async function loadPrizesFromSheet() {
+            if (!SHEET_API_URL || SHEET_API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                return;
+            }
+            try {
+                const res = await fetch(SHEET_API_URL, { cache: "no-store" });
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.prizes) && data.prizes.length > 0) {
+                    prizes = data.prizes;
+                    localStorage.setItem('abuSamra_prizes', JSON.stringify(prizes));
+                    drawWheel();
+                }
+            } catch (err) {
+                console.warn("تعذر تحميل الجوائز من الشيت، سيتم استخدام النسخة المحفوظة:", err);
+            }
+        }
 
         function positionBulbs() {
             const totalBulbs = 16;
@@ -853,12 +912,16 @@
 
         function closeModal(id) {
             document.getElementById(id).style.display = 'none';
-            if(id === 'password-overlay') {
+            if (id === 'password-overlay') {
                 document.getElementById('password-input').value = '';
+                document.getElementById('password-error-msg').style.display = 'none';
+            }
+            if (id === 'admin-modal') {
+                clearTimeout(adminMsgTimer);
+                adminStatusEl.style.display = 'none';
             }
         }
 
-        // منطق الزر المخفي (5 ضغطات) لفتح نافذة إدخال الباسورد الأنيقة
         let tapCount = 0;
         let tapTimer = null;
         document.getElementById('secret-trigger').addEventListener('click', () => {
@@ -868,6 +931,7 @@
 
             if (tapCount >= 5) {
                 tapCount = 0;
+                document.getElementById('password-error-msg').style.display = 'none';
                 document.getElementById('password-overlay').style.display = 'flex';
                 document.getElementById('password-input').focus();
             }
@@ -879,22 +943,22 @@
                 closeModal('password-overlay');
                 openAdminPanel();
             } else {
-                alert("كلمة المرور غير صحيحة!");
+                document.getElementById('password-error-msg').style.display = 'block';
                 document.getElementById('password-input').value = '';
+                document.getElementById('password-input').focus();
             }
         }
 
-        // دعم الضغط على زر Enter في حقل الباسورد
         document.getElementById('password-input').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 verifyPassword();
             }
         });
 
-        // فتح وبناء جدول لوحة التحكم مع حقول نصية للأسماء
         function openAdminPanel() {
             const tbody = document.getElementById('admin-prizes-body');
             tbody.innerHTML = '';
+            adminStatusEl.style.display = 'none';
 
             prizes.forEach((p, index) => {
                 const tr = document.createElement('tr');
@@ -909,13 +973,12 @@
             document.getElementById('admin-modal').style.display = 'flex';
         }
 
-        // حفظ إعدادات لوحة التحكم بما فيها الأسماء الجديدة والأوزان
         function saveAdminSettings() {
             prizes.forEach((p, index) => {
                 const newLabel = document.getElementById(`label-${index}`).value.trim();
                 const isChecked = document.getElementById(`chk-${index}`).checked;
                 const weightVal = parseInt(document.getElementById(`wgt-${index}`).value, 10) || 0;
-                
+
                 if (newLabel !== "") {
                     p.label = newLabel;
                 }
@@ -925,15 +988,14 @@
 
             localStorage.setItem('abuSamra_prizes', JSON.stringify(prizes));
             drawWheel();
-            alert("تم حفظ إعدادات الجوائز بنجاح!");
-            closeModal('admin-modal');
+            showAdminMessage("تم حفظ إعدادات الجوائز وتحديث العجلة بنجاح.");
         }
 
         function resetDevicePlay() {
             localStorage.removeItem(PLAYED_KEY);
             localStorage.removeItem(SAVED_PRIZE_KEY);
             checkPlayStatus();
-            alert("تم إعادة تفعيل فرصة اللعب لهذا الجهاز.");
+            showAdminMessage("تم إعادة تفعيل فرصة اللعب لهذا الجهاز بنجاح.");
         }
 
         positionBulbs();
@@ -956,6 +1018,7 @@
 
         drawWheel();
         checkPlayStatus();
+        loadPrizesFromSheet();
     </script>
 </body>
 </html>
