@@ -659,7 +659,7 @@
             </table>
             <div class="admin-status-msg" id="admin-status-msg"></div>
             <div class="admin-actions">
-                <button class="btn-success" onclick="saveAdminSettings()">حفظ الإعدادات</button>
+                <button class="btn-success" id="save-prizes-btn" onclick="saveAdminSettings()">حفظ الإعدادات</button>
                 <button class="btn-danger" onclick="resetDevicePlay()">إعادة تفعيل اللعب لهذا الجهاز</button>
                 <button class="btn-close" onclick="closeModal('admin-modal')">إغلاق</button>
             </div>
@@ -670,17 +670,46 @@
         const ADMIN_PASS = "671981";
         const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzo9cyGF9knLJ71hpKRcGY9XRmBijDbxY7ZuiQZGhNLaNnBaUvj-_cH-gCKdhXClbxzCA/exec";
 
-        const defaultPrizes = [
-            { id: 0, label: "خصم 10%", color: "#991b1b", textColor: "#ffffff", enabled: true, weight: 40 },
-            { id: 1, label: "حظ أوفر", color: "#1e293b", textColor: "#fde047", enabled: true, weight: 30 },
-            { id: 2, label: "خصم 35%", color: "#b45309", textColor: "#ffffff", enabled: true, weight: 15 },
-            { id: 3, label: "خصم 30%", color: "#7f1d1d", textColor: "#ffffff", enabled: true, weight: 15 },
-            { id: 4, label: "شحن 100ج فودافون كاش", color: "#eab308", textColor: "#1f0708", enabled: false, weight: 0 },
-            { id: 5, label: "قسيمة مشتريات 500ج", color: "#450a0a", textColor: "#fde047", enabled: false, weight: 0 },
-            { id: 6, label: "طقم حمام هدية", color: "#f59e0b", textColor: "#1f0708", enabled: false, weight: 0 }
+        const WHEEL_PALETTE = [
+            { color: "#991b1b", textColor: "#ffffff" },
+            { color: "#1e293b", textColor: "#fde047" },
+            { color: "#b45309", textColor: "#ffffff" },
+            { color: "#7f1d1d", textColor: "#ffffff" },
+            { color: "#eab308", textColor: "#1f0708" },
+            { color: "#450a0a", textColor: "#fde047" },
+            { color: "#f59e0b", textColor: "#1f0708" }
         ];
 
-        let prizes = JSON.parse(localStorage.getItem('abuSamra_prizes')) || defaultPrizes;
+        const defaultPrizes = [
+            { id: 1, label: "خصم 10%", color: "#991b1b", textColor: "#ffffff", enabled: true, weight: 40 },
+            { id: 2, label: "حظ أوفر", color: "#1e293b", textColor: "#fde047", enabled: true, weight: 30 },
+            { id: 3, label: "خصم 35%", color: "#b45309", textColor: "#ffffff", enabled: true, weight: 15 },
+            { id: 4, label: "خصم 30%", color: "#7f1d1d", textColor: "#ffffff", enabled: true, weight: 15 },
+            { id: 5, label: "شحن 100ج فودافون كاش", color: "#eab308", textColor: "#1f0708", enabled: false, weight: 0 },
+            { id: 6, label: "قسيمة مشتريات 500ج", color: "#450a0a", textColor: "#fde047", enabled: false, weight: 0 },
+            { id: 7, label: "طقم حمام هدية", color: "#f59e0b", textColor: "#1f0708", enabled: false, weight: 0 }
+        ];
+
+        function normalizeWheelPrizes(list) {
+            if (!Array.isArray(list) || list.length === 0) return defaultPrizes.map(p => ({ ...p }));
+            return list.map((item, idx) => {
+                const palette = WHEEL_PALETTE[idx % WHEEL_PALETTE.length];
+                const enabled = item.enabled === true || String(item.enabled || "").trim().toLowerCase() === "true" || String(item.enabled || "").trim() === "1";
+                const weight = enabled ? (Number(item.weight) || 0) : 0;
+                return {
+                    id: item.id !== undefined && item.id !== null && String(item.id).trim() !== "" ? item.id : idx + 1,
+                    label: String(item.label || item.name || "").trim(),
+                    enabled,
+                    weight,
+                    color: item.color || palette.color,
+                    textColor: item.textColor || palette.textColor
+                };
+            }).filter(p => p.label !== "");
+        }
+
+        let prizes = normalizeWheelPrizes(
+            JSON.parse(localStorage.getItem('abuSamra_prizes') || 'null') || defaultPrizes
+        );
         const PLAYED_KEY = 'abuSamra_hasPlayed';
         const SAVED_PRIZE_KEY = 'abuSamra_wonPrize';
 
@@ -701,7 +730,7 @@
             adminStatusEl.style.display = 'block';
             adminMsgTimer = setTimeout(() => {
                 adminStatusEl.style.display = 'none';
-            }, 3500);
+            }, 4000);
         }
 
         async function loadPrizesFromSheet() {
@@ -709,10 +738,12 @@
                 return;
             }
             try {
-                const res = await fetch(SHEET_API_URL, { cache: "no-store" });
+                const sep = SHEET_API_URL.includes("?") ? "&" : "?";
+                const url = `${SHEET_API_URL}${sep}action=get_prizes&_t=${Date.now()}`;
+                const res = await fetch(url, { cache: "no-store" });
                 const data = await res.json();
-                if (data && data.ok && Array.isArray(data.prizes) && data.prizes.length > 0) {
-                    prizes = data.prizes;
+                if (data && (data.ok || data.status === "success") && Array.isArray(data.prizes) && data.prizes.length > 0) {
+                    prizes = normalizeWheelPrizes(data.prizes);
                     localStorage.setItem('abuSamra_prizes', JSON.stringify(prizes));
                     drawWheel();
                 }
@@ -955,10 +986,11 @@
             }
         });
 
-        function openAdminPanel() {
+        async function openAdminPanel() {
             const tbody = document.getElementById('admin-prizes-body');
             tbody.innerHTML = '';
             adminStatusEl.style.display = 'none';
+            await loadPrizesFromSheet();
 
             prizes.forEach((p, index) => {
                 const tr = document.createElement('tr');
@@ -973,22 +1005,72 @@
             document.getElementById('admin-modal').style.display = 'flex';
         }
 
-        function saveAdminSettings() {
-            prizes.forEach((p, index) => {
+        async function saveAdminSettings() {
+            const saveBtn = document.getElementById('save-prizes-btn');
+            const updatedPrizes = prizes.map((p, index) => {
                 const newLabel = document.getElementById(`label-${index}`).value.trim();
                 const isChecked = document.getElementById(`chk-${index}`).checked;
                 const weightVal = parseInt(document.getElementById(`wgt-${index}`).value, 10) || 0;
 
-                if (newLabel !== "") {
-                    p.label = newLabel;
-                }
-                p.enabled = isChecked;
-                p.weight = isChecked ? (weightVal > 0 ? weightVal : 10) : 0;
+                return {
+                    ...p,
+                    label: newLabel !== "" ? newLabel : p.label,
+                    enabled: isChecked,
+                    weight: isChecked ? (weightVal > 0 ? weightVal : 10) : 0
+                };
             });
 
+            prizes = normalizeWheelPrizes(updatedPrizes);
             localStorage.setItem('abuSamra_prizes', JSON.stringify(prizes));
             drawWheel();
-            showAdminMessage("تم حفظ إعدادات الجوائز وتحديث العجلة بنجاح.");
+
+            if (!SHEET_API_URL || SHEET_API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                showAdminMessage("تم حفظ الإعدادات محلياً فقط (لم يتم ضبط رابط الشيت).", true);
+                return;
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerText = "جاري الحفظ...";
+            }
+
+            try {
+                const res = await fetch(SHEET_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "save_prizes",
+                        password: ADMIN_PASS,
+                        prizes: prizes.map((p, i) => ({
+                            id: p.id || (i + 1),
+                            label: p.label,
+                            name: p.label,
+                            weight: p.weight,
+                            enabled: p.enabled
+                        }))
+                    })
+                });
+
+                const data = await res.json();
+                if (data && (data.ok || data.status === "success")) {
+                    if (Array.isArray(data.prizes) && data.prizes.length > 0) {
+                        prizes = normalizeWheelPrizes(data.prizes);
+                        localStorage.setItem('abuSamra_prizes', JSON.stringify(prizes));
+                        drawWheel();
+                    }
+                    showAdminMessage("تم حفظ الإعدادات في جوجل شيت وتحديث العجلة بنجاح.");
+                } else {
+                    showAdminMessage(data && data.message ? data.message : "تعذر الحفظ في الشيت.", true);
+                }
+            } catch (err) {
+                console.error("خطأ أثناء حفظ الجوائز في الشيت:", err);
+                showAdminMessage("تعذر الاتصال بجوجل شيت، تأكد من صلاحيات النشر (Anyone).", true);
+            } finally {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.innerText = "حفظ الإعدادات";
+                }
+            }
         }
 
         function resetDevicePlay() {
