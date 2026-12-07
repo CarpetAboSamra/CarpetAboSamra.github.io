@@ -794,6 +794,27 @@
             }
         }
 
+        async function recordSpinResult(prizeLabel, verificationCode) {
+            if (!SHEET_API_URL || SHEET_API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                return;
+            }
+            try {
+                await fetch(SHEET_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "record_spin",
+                        sheet: "WheelWinners",
+                        prize: prizeLabel,
+                        code: verificationCode,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+            } catch (err) {
+                console.error("تعذر تسجيل نتيجة اللفة في الشيت:", err);
+            }
+        }
+
         function positionBulbs() {
             const totalBulbs = 16;
             const ringWidth = wheelRing.clientWidth || 280;
@@ -967,6 +988,7 @@
                 localStorage.setItem(VERIFICATION_CODE_KEY, verificationCode);
                 checkPlayStatus();
 
+                recordSpinResult(wonPrize.label, verificationCode);
                 showResult(wonPrize.label, verificationCode);
             }, 5100);
         });
