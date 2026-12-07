@@ -885,6 +885,878 @@
                         sheet: "WheelWinners",
                         prize: prizeLabel,
                         code: verificationCode,
+                       <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>عجلة الحظ - معرض أبو سمرة كاربت قويسنا</title>
+
+    <meta property="og:title" content="لف عجلة الحظ واكسب مع معرض أبو سمرة كاربت قويسنا 🎉">
+    <meta property="og:description" content="جرب حظك الآن واكسب خصومات فورية وهدايا قيمة من معرض أبو سمرة كاربت - قويسنا!">
+    <meta property="og:image" content="share-preview.jpg">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="share-preview.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-radial: radial-gradient(circle at 50% 18%, #6b0f13 0%, #2a0507 55%, #120203 100%);
+            --gold-linear: linear-gradient(135deg, #fff099 0%, #f59e0b 48%, #9a3412 100%);
+            --gold-bright: #fde047;
+            --gold-border: rgba(251, 191, 36, 0.45);
+            --glass-bg: rgba(20, 6, 8, 0.74);
+            --wheel-size: clamp(265px, 82vw, 420px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-radial);
+            color: #fff;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: max(12px, env(safe-area-inset-top)) clamp(10px, 3vw, 18px) max(12px, env(safe-area-inset-bottom));
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(rgba(253, 224, 71, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        #secret-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 56px;
+            height: 56px;
+            z-index: 9999;
+            background: transparent;
+            cursor: default;
+        }
+
+        header {
+            text-align: center;
+            padding: clamp(12px, 3.5vw, 18px) clamp(12px, 4vw, 22px);
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid var(--gold-border);
+            border-radius: clamp(16px, 4vw, 22px);
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 153, 0.25);
+            max-width: 560px;
+            width: 100%;
+        }
+
+        .badge-top {
+            display: inline-block;
+            font-size: clamp(0.7rem, 2.6vw, 0.8rem);
+            font-weight: 800;
+            color: #260607;
+            background: var(--gold-linear);
+            padding: 2px 12px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.35);
+        }
+
+        header h1 {
+            font-size: clamp(1.28rem, 5.2vw, 1.88rem);
+            font-weight: 900;
+            background: var(--gold-linear);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+
+        header p {
+            font-size: clamp(0.82rem, 3.3vw, 0.98rem);
+            color: #f9fafb;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .address {
+            font-size: clamp(0.74rem, 2.9vw, 0.88rem);
+            color: #fde68a;
+            margin-top: 7px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(253, 224, 71, 0.16);
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .phones {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(5px, 1.8vw, 8px);
+            font-size: clamp(0.76rem, 3vw, 0.9rem);
+            font-weight: 700;
+            direction: ltr;
+        }
+
+        .phones a {
+            color: var(--gold-bright);
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.06);
+            padding: clamp(5px, 1.5vw, 7px) 6px;
+            border-radius: 9px;
+            border: 1px solid rgba(253, 224, 71, 0.22);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .phones a:hover,
+        .phones a:active {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: rgba(253, 224, 71, 0.55);
+        }
+
+        .wheel-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin: clamp(8px, 2.5vw, 16px) 0 4px;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: var(--wheel-size);
+            height: var(--wheel-size);
+            margin: clamp(8px, 2vw, 12px) auto clamp(14px, 3.5vw, 22px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-outer-ring {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--gold-linear);
+            padding: clamp(9px, 2.6vw, 13px);
+            box-shadow:
+                0 0 36px rgba(245, 158, 11, 0.42),
+                0 14px 30px rgba(0, 0, 0, 0.75),
+                inset 0 2px 6px rgba(255, 255, 255, 0.5),
+                inset 0 -4px 10px rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bulb {
+            position: absolute;
+            width: clamp(5px, 1.5vw, 8px);
+            height: clamp(5px, 1.5vw, 8px);
+            border-radius: 50%;
+            background: #fffbeb;
+            box-shadow: 0 0 7px #fde047, 0 0 12px #f59e0b;
+            top: 50%;
+            left: 50%;
+            margin: calc(clamp(5px, 1.5vw, 8px) / -2) 0 0 calc(clamp(5px, 1.5vw, 8px) / -2);
+            pointer-events: none;
+            z-index: 4;
+            animation: bulbBlink 1.6s infinite ease-in-out;
+        }
+
+        .bulb:nth-child(even) {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes bulbBlink {
+            0%, 100% { opacity: 1; transform: rotate(var(--angle)) translateY(var(--dist)) scale(1); }
+            50% { opacity: 0.35; transform: rotate(var(--angle)) translateY(var(--dist)) scale(0.82); }
+        }
+
+        canvas#wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.55);
+        }
+
+        .pointer {
+            position: absolute;
+            top: calc(var(--wheel-size) * -0.046);
+            left: 50%;
+            transform: translateX(-50%);
+            width: clamp(28px, 8vw, 38px);
+            height: clamp(34px, 9.5vw, 46px);
+            z-index: 12;
+            filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.75));
+        }
+
+        .pointer::before {
+            content: "";
+            display: block;
+            width: 0;
+            height: 0;
+            margin: 5px auto 0;
+            border-left: clamp(12px, 3.5vw, 17px) solid transparent;
+            border-right: clamp(12px, 3.5vw, 17px) solid transparent;
+            border-top: clamp(25px, 7vw, 34px) solid #fde047;
+        }
+
+        .pointer::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: clamp(10px, 3vw, 14px);
+            height: clamp(10px, 3vw, 14px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff, #f59e0b 70%, #92400e);
+            border: 2px solid #450a0a;
+        }
+
+        .center-cap {
+            position: absolute;
+            width: clamp(46px, 14vw, 64px);
+            height: clamp(46px, 14vw, 64px);
+            background: radial-gradient(circle at 30% 30%, #fffbeb 0%, #fbbf24 55%, #b45309 100%);
+            border: clamp(3px, 1vw, 4px) solid #4a0709;
+            border-radius: 50%;
+            z-index: 6;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #3b0507;
+            font-size: clamp(0.74rem, 2.5vw, 0.98rem);
+        }
+
+        #spin-btn {
+            background: var(--gold-linear);
+            color: #240405;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: clamp(10px, 2.8vw, 13px) clamp(28px, 9vw, 46px);
+            font-size: clamp(1rem, 4.2vw, 1.3rem);
+            font-weight: 900;
+            border-radius: 999px;
+            max-width: 92vw;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        #spin-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(251, 191, 36, 0.65);
+        }
+
+        #spin-btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        #spin-btn:disabled {
+            background: linear-gradient(135deg, #374151, #1f2937);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .saved-prize-note {
+            margin-top: 8px;
+            font-size: clamp(0.78rem, 3vw, 0.92rem);
+            color: var(--gold-bright);
+            text-align: center;
+            font-weight: 700;
+            min-height: 20px;
+            padding: 0 8px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+        }
+
+        .modal-box {
+            background: linear-gradient(180deg, #261012 0%, #170809 100%);
+            border: 1.5px solid #f59e0b;
+            border-radius: 20px;
+            padding: clamp(16px, 4.5vw, 26px) clamp(14px, 4vw, 22px);
+            max-width: 470px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(245, 158, 11, 0.25);
+            max-height: 88dvh;
+            overflow-y: auto;
+        }
+
+        .modal-box h2 {
+            color: var(--gold-bright);
+            font-size: clamp(1.22rem, 4.8vw, 1.6rem);
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .prize-highlight {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.12));
+            border: 1.5px dashed #fbbf24;
+            padding: clamp(11px, 3vw, 16px);
+            border-radius: 14px;
+            font-size: clamp(1.1rem, 4.5vw, 1.45rem);
+            font-weight: 900;
+            color: #fff;
+            margin: 12px 0 14px;
+            word-break: break-word;
+        }
+
+        .verification-code-box {
+            background: #110304;
+            border: 1px dashed var(--gold-bright);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .verification-label {
+            font-size: 0.85rem;
+            color: #d1d5db;
+            margin-bottom: 4px;
+        }
+
+        .verification-code {
+            font-family: monospace;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: 2px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.06);
+            padding: clamp(11px, 3vw, 16px);
+            border-radius: 14px;
+            text-align: right;
+            font-size: clamp(0.8rem, 3.1vw, 0.93rem);
+            line-height: 1.65;
+            margin-bottom: 14px;
+            border-right: 4px solid #f59e0b;
+        }
+
+        .instructions ul {
+            padding-right: 18px;
+            margin-top: 6px;
+        }
+
+        .ss-callout {
+            background: linear-gradient(135deg, #991b1b, #7f1d1d);
+            color: #fff5f5;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: clamp(0.82rem, 3.2vw, 1rem);
+            margin-bottom: 12px;
+            border: 1.5px dashed #fde047;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .btn-close {
+            background: var(--gold-linear);
+            color: #240405;
+            border: none;
+            padding: 9px 24px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: clamp(0.88rem, 3.4vw, 1rem);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: clamp(0.74rem, 2.8vw, 0.88rem);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .admin-table th, .admin-table td {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 6px 5px;
+            text-align: center;
+        }
+
+        .admin-table th {
+            background: #381618;
+            color: var(--gold-bright);
+            font-weight: 800;
+        }
+
+        .admin-table input[type="text"],
+        .admin-table input[type="number"] {
+            padding: 5px;
+            text-align: center;
+            border-radius: 6px;
+            border: 1px solid #f59e0b;
+            background: #1a0506;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .admin-table input[type="text"] {
+            width: 100%;
+            min-width: 120px;
+        }
+
+        .admin-table input[type="number"] {
+            width: 52px;
+        }
+
+        .admin-table input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #f59e0b;
+            cursor: pointer;
+        }
+
+        .admin-status-msg {
+            display: none;
+            margin: 10px 0 6px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            text-align: center;
+            background: rgba(22, 163, 74, 0.18);
+            border: 1px solid rgba(74, 222, 128, 0.55);
+            color: #bbf7d0;
+        }
+
+        .admin-status-msg.error {
+            background: rgba(220, 38, 38, 0.2);
+            border-color: rgba(248, 113, 113, 0.6);
+            color: #fecaca;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .password-prompt-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .password-box {
+            background: #1e090a;
+            border: 2px solid #f59e0b;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.5);
+        }
+
+        .password-box h3 {
+            color: var(--gold-bright);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #f59e0b;
+            background: #2a0a0b;
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .password-error-msg {
+            display: none;
+            color: #fca5a5;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .password-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: clamp(0.78rem, 3vw, 0.9rem);
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: clamp(0.78rem, 3vw, 0.9rem);
+        }
+
+        footer {
+            font-size: clamp(0.72rem, 2.7vw, 0.84rem);
+            color: rgba(255, 255, 255, 0.72);
+            text-align: center;
+            margin-top: 8px;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="secret-trigger"></div>
+
+    <header>
+        <span class="badge-top">✨ عروض وهدايا حصرية ✨</span>
+        <h1>معرض أبو سمرة كاربت - قويسنا</h1>
+        <p>لف عجلة الحظ واكسب أقوى الخصومات والهدايا الفورية!</p>
+        <div class="address">📍 المنوفية - قويسنا - شارع العهد الجديد - أمام السكة الحديد - بعد طلعة الكوبري الجديد</div>
+        <div class="phones">
+            <a href="tel:01229295567">📞 01229295567</a>
+            <a href="tel:01286186098">📞 01286186098</a>
+            <a href="tel:01028141920">📞 01028141920</a>
+            <a href="tel:01007224443">📞 01007224443</a>
+        </div>
+    </header>
+
+    <div class="wheel-stage">
+        <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <div class="wheel-outer-ring" id="wheelRing">
+                <canvas id="wheelCanvas" width="900" height="900"></canvas>
+            </div>
+            <div class="center-cap">حظك</div>
+        </div>
+
+        <button id="spin-btn">لف العجلة الآن</button>
+        <div class="saved-prize-note" id="saved-prize-note"></div>
+    </div>
+
+    <footer>
+        جميع الحقوق محفوظة © معرض أبو سمرة كاربت - قويسنا
+    </footer>
+
+    <!-- نافذة النتيجة -->
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal-box">
+            <h2 id="result-title">🎉 مبروك كسبت معانا! 🎉</h2>
+            <div class="prize-highlight" id="won-prize-text"></div>
+
+            <!-- مربع كود التحقق الفريد -->
+            <div class="verification-code-box" id="verification-box">
+                <div class="verification-label">🔒 كود التحقق الخاص بك (مهم جداً):</div>
+                <div class="verification-code" id="unique-verification-code">------</div>
+            </div>
+
+            <div class="ss-callout" id="ss-callout">
+                📸 هام جداً: التقط شاشة (Screenshot) لنتيجتك وكود التحقق فوراً!
+            </div>
+
+            <div class="instructions" id="result-instructions">
+                <strong>لتأكيد واستلام جائزتك من معرض أبو سمرة كاربت:</strong>
+                <ul>
+                    <li>اضغط زر التقاط الشاشة بهاتفك أو حاسوبك واحفظ الصورة (تأكد من ظهور كود التحقق).</li>
+                    <li>ضع الصورة في تعليق على بوست المسابقة في صفحتنا.</li>
+                    <li>اعمل <strong>منشن لـ 5 من أصحابك</strong> في التعليق.</li>
+                    <li>تأكد إنك عامل <strong>متابعة (Follow)</strong> للصفحة.</li>
+                </ul>
+            </div>
+
+            <div class="instructions" id="bad-luck-instructions" style="background: rgba(185, 28, 28, 0.2); border-right-color: #ef4444; display: none;">
+                <strong>حظ أوفر المرة القادمة! لا تيأس:</strong>
+                <p style="margin-top: 8px;">عشان تكسب معانا فرصة جديدة وتدخل السحب، <strong>اعمل منشن لصحابك</strong> في التعليقات على بوست المسابقة!</p>
+            </div>
+
+            <button class="btn-close" onclick="closeModal('result-modal')">فهمت وموافق</button>
+        </div>
+    </div>
+
+    <!-- نافذة إدخال الرقم السري المخصصة -->
+    <div class="password-prompt-overlay" id="password-overlay">
+        <div class="password-box">
+            <h3>⚙️ لوحة التحكم</h3>
+            <p style="color: #ccc; margin-bottom: 15px; font-size: 0.9rem;">أدخل كلمة مرور المدير للوصول لإعدادات الجوائز:</p>
+            <input type="password" class="password-input" id="password-input" placeholder="كلمة المرور">
+            <div class="password-error-msg" id="password-error-msg">كلمة المرور غير صحيحة، حاول مرة أخرى.</div>
+            <div class="password-btns">
+                <button class="btn-success" onclick="verifyPassword()">دخول</button>
+                <button class="btn-danger" onclick="closeModal('password-overlay')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة لوحة التحكم المعدلة -->
+    <div class="modal-overlay" id="admin-modal">
+        <div class="modal-box" style="max-width: 600px;">
+            <h2>⚙️ لوحة تحكم الجوائز</h2>
+            <p style="font-size: 0.85rem; color: #d1d5db; margin-bottom: 10px;">قم بتعديل أسماء الجوائز، تفعيلها، وتحديد نسب الحظ (الأوزان):</p>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">اسم الجائزة</th>
+                        <th>تفعيل</th>
+                        <th>الوزن</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-prizes-body"></tbody>
+            </table>
+            <div class="admin-status-msg" id="admin-status-msg"></div>
+            <div class="admin-actions">
+                <button class="btn-success" id="save-prizes-btn" onclick="saveAdminSettings()">حفظ الإعدادات</button>
+                <button class="btn-danger" onclick="resetDevicePlay()">إعادة تفعيل اللعب لهذا الجهاز</button>
+                <button class="btn-close" onclick="closeModal('admin-modal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مشغلات الصوت المرفوعة على الاستضافة -->
+    <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+    <audio id="spin-sound" src="spin.mp3" preload="auto"></audio>
+    <audio id="tick-sound" src="tick.mp3" loop preload="auto"></audio>
+
+    <script>
+        const ADMIN_PASS = "671981";
+        const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzo9cyGF9knLJ71hpKRcGY9XRmBijDbxY7ZuiQZGhNLaNnBaUvj-_cH-gCKdhXClbxzCA/exec";
+
+        const WHEEL_PALETTE = [
+            { color: "#991b1b", textColor: "#ffffff" },
+            { color: "#1e293b", textColor: "#fde047" },
+            { color: "#b45309", textColor: "#ffffff" },
+            { color: "#0f766e", textColor: "#ffffff" },
+            { color: "#eab308", textColor: "#1f0708" },
+            { color: "#4c1d95", textColor: "#fde047" },
+            { color: "#15803d", textColor: "#ffffff" },
+            { color: "#be123c", textColor: "#ffffff" },
+            { color: "#1d4ed8", textColor: "#ffffff" },
+            { color: "#c2410c", textColor: "#ffffff" },
+            { color: "#0369a1", textColor: "#ffffff" },
+            { color: "#6d28d9", textColor: "#ffffff" },
+            { color: "#a16207", textColor: "#ffffff" },
+            { color: "#047857", textColor: "#ffffff" },
+            { color: "#9d174d", textColor: "#ffffff" },
+            { color: "#334155", textColor: "#fde047" },
+            { color: "#b91c1c", textColor: "#fde047" },
+            { color: "#3730a3", textColor: "#fde047" }
+        ];
+
+        const defaultPrizes = [
+            { id: 1, label: "خصم 10%", color: "#991b1b", textColor: "#ffffff", enabled: true, weight: 40 },
+            { id: 2, label: "حظ أوفر", color: "#1e293b", textColor: "#fde047", enabled: true, weight: 30 },
+            { id: 3, label: "خصم 35%", color: "#b45309", textColor: "#ffffff", enabled: true, weight: 15 },
+            { id: 4, label: "خصم 30%", color: "#0f766e", textColor: "#ffffff", enabled: true, weight: 15 },
+            { id: 5, label: "شحن 100ج فودافون كاش", color: "#eab308", textColor: "#1f0708", enabled: false, weight: 0 },
+            { id: 6, label: "قسيمة مشتريات 500ج", color: "#4c1d95", textColor: "#fde047", enabled: false, weight: 0 },
+            { id: 7, label: "طقم حمام هدية", color: "#15803d", textColor: "#ffffff", enabled: false, weight: 0 }
+        ];
+
+        function normalizeWheelPrizes(list) {
+            if (!Array.isArray(list) || list.length === 0) return defaultPrizes.map(p => ({ ...p }));
+            return list.map((item, idx) => {
+                const palette = WHEEL_PALETTE[idx % WHEEL_PALETTE.length];
+                const enabled = item.enabled === true || String(item.enabled || "").trim().toLowerCase() === "true" || String(item.enabled || "").trim() === "1";
+                const weight = enabled ? (Number(item.weight) || 0) : 0;
+                return {
+                    id: item.id !== undefined && item.id !== null && String(item.id).trim() !== "" ? item.id : idx + 1,
+                    label: String(item.label || item.name || "").trim(),
+                    enabled,
+                    weight,
+                    color: palette.color,
+                    textColor: palette.textColor
+                };
+            }).filter(p => p.label !== "");
+        }
+
+        let prizes = normalizeWheelPrizes(
+            JSON.parse(localStorage.getItem('abuSamra_prizes') || 'null') || defaultPrizes
+        );
+        const PLAYED_KEY = 'abuSamra_hasPlayed';
+        const SAVED_PRIZE_KEY = 'abuSamra_wonPrize';
+        const VERIFICATION_CODE_KEY = 'abuSamra_verificationCode';
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        const savedNoteEl = document.getElementById('saved-prize-note');
+        const wheelRing = document.getElementById('wheelRing');
+        const adminStatusEl = document.getElementById('admin-status-msg');
+
+        const bgMusic = document.getElementById('bg-music');
+        const spinSound = document.getElementById('spin-sound');
+        const tickSound = document.getElementById('tick-sound');
+
+        let adminMsgTimer = null;
+        let currentRotation = 0;
+        let isSpinning = false;
+        let tickStopTimeout = null;
+        let spinEndTimeout = null;
+
+        function startBackgroundMusic() {
+            if (!bgMusic || !bgMusic.paused) return;
+            bgMusic.volume = 0.35;
+            bgMusic.play().catch(() => {});
+        }
+
+        function startWheelTickLoop() {
+            if (!tickSound) return;
+            try {
+                tickSound.loop = true;
+                tickSound.currentTime = 0;
+                tickSound.volume = 0.75;
+                tickSound.play().catch(() => {});
+            } catch (e) {}
+        }
+
+        function stopTickSound() {
+            clearTimeout(tickStopTimeout);
+            tickStopTimeout = null;
+            if (tickSound) {
+                try {
+                    tickSound.pause();
+                    tickSound.loop = false;
+                    tickSound.currentTime = 0;
+                } catch (e) {}
+            }
+        }
+
+        function startSpinSound() {
+            if (!spinSound) return;
+            try {
+                spinSound.currentTime = 0;
+                spinSound.volume = 0.8;
+                spinSound.play().catch(() => {});
+            } catch (e) {}
+        }
+
+        function stopSpinEffects() {
+            clearTimeout(spinEndTimeout);
+            spinEndTimeout = null;
+            stopTickSound();
+            if (spinSound) {
+                try {
+                    spinSound.pause();
+                    spinSound.currentTime = 0;
+                } catch (e) {}
+            }
+        }
+
+        document.addEventListener('pointerdown', startBackgroundMusic, { once: true });
+
+        function showAdminMessage(text, isError = false) {
+            clearTimeout(adminMsgTimer);
+            adminStatusEl.textContent = text;
+            adminStatusEl.classList.toggle('error', isError);
+            adminStatusEl.style.display = 'block';
+            adminMsgTimer = setTimeout(() => {
+                adminStatusEl.style.display = 'none';
+            }, 4000);
+        }
+
+        async function loadPrizesFromSheet() {
+            if (!SHEET_API_URL || SHEET_API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                return;
+            }
+            try {
+                const sep = SHEET_API_URL.includes("?") ? "&" : "?";
+                const url = `${SHEET_API_URL}${sep}action=get_prizes&_t=${Date.now()}`;
+                const res = await fetch(url, { cache: "no-store" });
+                const data = await res.json();
+                if (data && (data.ok || data.status === "success") && Array.isArray(data.prizes) && data.prizes.length > 0) {
+                    prizes = normalizeWheelPrizes(data.prizes);
+                    localStorage.setItem('abuSamra_prizes', JSON.stringify(prizes));
+                    drawWheel();
+                }
+            } catch (err) {
+                console.warn("تعذر تحميل الجوائز من الشيت، سيتم استخدام النسخة المحفوظة:", err);
+            }
+        }
+
+        async function recordSpinResult(prizeLabel, verificationCode) {
+            if (!SHEET_API_URL || SHEET_API_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+                return;
+            }
+            try {
+                await fetch(SHEET_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "record_spin",
+                        sheet: "WheelWinners",
+                        prize: prizeLabel,
+                        code: verificationCode,
                         timestamp: new Date().toISOString()
                     })
                 });
@@ -1041,11 +1913,10 @@
 
             isSpinning = true;
             spinBtn.disabled = true;
+            stopSpinEffects();
 
             startSpinSound();
-            lastTickSegment = -1;
-            cancelAnimationFrame(tickRafId);
-            tickRafId = requestAnimationFrame(trackWheelTicks);
+            startWheelTickLoop();
 
             const winningIndex = selectWinningPrizeIndex();
             const numSegments = prizes.length;
@@ -1062,7 +1933,12 @@
             currentRotation += rotationDelta;
             canvas.style.transform = `rotate(${currentRotation}deg)`;
 
-            setTimeout(() => {
+            // إيقاف صوت التكتكة المستمرة قبل لحظة الثبات النهائية بقليل
+            tickStopTimeout = setTimeout(() => {
+                stopTickSound();
+            }, 4650);
+
+            spinEndTimeout = setTimeout(() => {
                 isSpinning = false;
                 stopSpinEffects();
 
