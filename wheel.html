@@ -696,6 +696,11 @@
         </div>
     </div>
 
+    <!-- مشغلات الصوت المرفوعة على الاستضافة -->
+    <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+    <audio id="spin-sound" src="spin.mp3" preload="auto"></audio>
+    <audio id="tick-sound" src="tick.mp3" preload="auto"></audio>
+
     <script>
         const ADMIN_PASS = "671981";
         const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzo9cyGF9knLJ71hpKRcGY9XRmBijDbxY7ZuiQZGhNLaNnBaUvj-_cH-gCKdhXClbxzCA/exec";
@@ -761,9 +766,82 @@
         const savedNoteEl = document.getElementById('saved-prize-note');
         const wheelRing = document.getElementById('wheelRing');
         const adminStatusEl = document.getElementById('admin-status-msg');
+
+        const bgMusic = document.getElementById('bg-music');
+        const spinSound = document.getElementById('spin-sound');
+        const tickSound = document.getElementById('tick-sound');
+
         let adminMsgTimer = null;
         let currentRotation = 0;
         let isSpinning = false;
+        let lastTickSegment = -1;
+        let tickRafId = null;
+
+        function startBackgroundMusic() {
+            if (!bgMusic || !bgMusic.paused) return;
+            bgMusic.volume = 0.35;
+            bgMusic.play().catch(() => {});
+        }
+
+        function triggerTickSound() {
+            if (!tickSound) return;
+            try {
+                tickSound.currentTime = 0;
+                tickSound.volume = 0.75;
+                tickSound.play().catch(() => {});
+            } catch (e) {}
+        }
+
+        function startSpinSound() {
+            if (!spinSound) return;
+            try {
+                spinSound.currentTime = 0;
+                spinSound.volume = 0.8;
+                spinSound.play().catch(() => {});
+            } catch (e) {}
+        }
+
+        function stopSpinEffects() {
+            cancelAnimationFrame(tickRafId);
+            lastTickSegment = -1;
+            if (spinSound) {
+                spinSound.pause();
+                spinSound.currentTime = 0;
+            }
+        }
+
+        function trackWheelTicks() {
+            if (!isSpinning || prizes.length === 0) return;
+
+            const style = getComputedStyle(canvas);
+            const transform = style.transform;
+            let angleDeg = currentRotation;
+
+            if (transform && transform !== 'none') {
+                const match = transform.match(/matrix\(([^)]+)\)/);
+                if (match) {
+                    const parts = match[1].split(',').map(Number);
+                    if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                        angleDeg = Math.atan2(parts[1], parts[0]) * (180 / Math.PI);
+                    }
+                }
+            }
+
+            const numSegments = prizes.length;
+            const segmentAngle = 360 / numSegments;
+            const normalized = ((angleDeg % 360) + 360) % 360;
+            const pointerAngle = (360 - normalized) % 360;
+            const currentSegment = Math.floor(pointerAngle / segmentAngle) % numSegments;
+
+            if (currentSegment !== lastTickSegment) {
+                lastTickSegment = currentSegment;
+                triggerTickSound();
+            }
+
+            tickRafId = requestAnimationFrame(trackWheelTicks);
+        }
+
+        document.addEventListener('pointerdown', startBackgroundMusic, { once: true });
 
         function showAdminMessage(text, isError = false) {
             clearTimeout(adminMsgTimer);
@@ -958,10 +1036,16 @@
         }
 
         spinBtn.addEventListener('click', () => {
+            startBackgroundMusic();
             if (isSpinning || localStorage.getItem(PLAYED_KEY) === 'true') return;
 
             isSpinning = true;
             spinBtn.disabled = true;
+
+            startSpinSound();
+            lastTickSegment = -1;
+            cancelAnimationFrame(tickRafId);
+            tickRafId = requestAnimationFrame(trackWheelTicks);
 
             const winningIndex = selectWinningPrizeIndex();
             const numSegments = prizes.length;
@@ -980,6 +1064,8 @@
 
             setTimeout(() => {
                 isSpinning = false;
+                stopSpinEffects();
+
                 const wonPrize = prizes[winningIndex];
                 const verificationCode = generateVerificationCode();
 
@@ -1036,6 +1122,7 @@
         let tapCount = 0;
         let tapTimer = null;
         document.getElementById('secret-trigger').addEventListener('click', () => {
+            startBackgroundMusic();
             tapCount++;
             clearTimeout(tapTimer);
             tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
